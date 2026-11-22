@@ -26,6 +26,7 @@ type messageStore interface {
 	GetConversation(ctx context.Context, id uuid.UUID) (db.Conversation, error)
 	CreateMessage(ctx context.Context, arg db.CreateMessageParams) (db.Message, error)
 	TouchConversation(ctx context.Context, id uuid.UUID) error
+	ListMessages(ctx context.Context, conversationID uuid.UUID) ([]db.Message, error)
 }
 
 type Service struct {
@@ -96,4 +97,25 @@ func (s *Service) Send(ctx context.Context, conversationID, senderID uuid.UUID, 
 	}
 
 	return message, nil
+}
+
+func (s *Service) History(ctx context.Context, conversationID, userID uuid.UUID) ([]db.Message, error) {
+	conversation, err := s.store.GetConversation(ctx, conversationID)
+
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, ErrConversationNotFound
+		}
+		return nil, fmt.Errorf("get conversation: %w", err)
+	}
+
+	if userID != conversation.BuyerID && userID != conversation.SellerID {
+		return nil, ErrNotParticipant
+	}
+
+	messages, err := s.store.ListMessages(ctx, conversation.ID)
+	if err != nil {
+		return nil, fmt.Errorf("list messages: %w", err)
+	}
+	return messages, nil
 }

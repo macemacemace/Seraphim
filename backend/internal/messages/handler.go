@@ -114,3 +114,42 @@ func (h *Handler) Send(c *gin.Context) {
 		CreatedAt:      message.CreatedAt,
 	})
 }
+
+func (h *Handler) History(c *gin.Context) {
+	userID := c.MustGet("userID").(uuid.UUID)
+
+	conversationID, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid conversation id"})
+		return
+	}
+
+	messages, err := h.service.History(c.Request.Context(), conversationID, userID)
+	if err != nil {
+		if errors.Is(err, ErrConversationNotFound) {
+			c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+			return
+		}
+		if errors.Is(err, ErrNotParticipant) {
+			c.JSON(http.StatusForbidden, gin.H{"error": err.Error()})
+			return
+		}
+
+		log.Println("message history:", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal error"})
+		return
+	}
+
+	response := make([]messageResponse, 0, len(messages))
+	for _, m := range messages {
+		response = append(response, messageResponse{
+			ID:             m.ID,
+			ConversationID: m.ConversationID,
+			SenderID:       m.SenderID,
+			Body:           m.Body,
+			CreatedAt:      m.CreatedAt,
+		})
+	}
+
+	c.JSON(http.StatusOK, response)
+}
