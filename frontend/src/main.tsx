@@ -8,6 +8,7 @@ import FeedPage from "./pages/FeedPage.tsx";
 import SellPage from "./pages/SellPage.tsx";
 import ListingPage from "./pages/ListingPage.tsx";
 import ProfilePage from "./pages/ProfilePage.tsx";
+import ChatPage from "./pages/ChatPage.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -19,6 +20,7 @@ createRoot(document.getElementById("root")!).render(
         <Route path="/sell" element={<SellPage />} />
         <Route path="/listings/:id" element={<ListingPage />} />
         <Route path="/me" element={<ProfilePage />} />
+        <Route path="/messages/:id" element={<ChatPage />} />
       </Routes>
     </BrowserRouter>
   </StrictMode>,

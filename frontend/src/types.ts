@@ -27,3 +27,11 @@ export type User = {
   name: string;
   email: string;
 }
+
+export type Message = {
+  id: string;
+  conversationId: string;
+  senderId: string;
+  body: string;
+  createdAt: string;
+};

@@ -120,6 +120,38 @@ export default function ListingPage() {
     });
   }
 
+  function messageSeller() {
+    if (listing === null) {
+      return;
+    }
+
+    const token = localStorage.getItem("token");
+    if (!token) {
+      navigate("/login");
+      return;
+    }
+
+    fetch("/api/conversations", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ listingId: listing.id }),
+    })
+      .then((res) => {
+        if (!res.ok) {
+          return null;
+        }
+        return res.json();
+      })
+      .then((data) => {
+        if (data) {
+          navigate(`/messages/${data.id}`);
+        }
+      });
+  }
+
   let statusButtonText = "Mark as sold";
   if (listing.status === "SOLD") {
     statusButtonText = "Mark as active";
@@ -183,6 +215,16 @@ export default function ListingPage() {
             })}
           </div>
         </>
+      )}
+
+      {(!user || user.id !== listing.sellerId) && listing.status !== "SOLD" && (
+        <button
+          type="button"
+          className="message-button"
+          onClick={messageSeller}
+        >
+          Message seller
+        </button>
       )}
 
       {listing.status === "SOLD" && <span className="sold-badge">Sold</span>}
