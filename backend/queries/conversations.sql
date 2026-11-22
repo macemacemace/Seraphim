@@ -21,3 +21,36 @@ SELECT *
 FROM messages
 WHERE conversation_id = @conversation_id
 ORDER BY created_at ASC;
+-- name: ListMyConversations :many
+SELECT conversations.id,
+    conversations.listing_id,
+    conversations.buyer_id,
+    conversations.seller_id,
+    conversations.last_message_at,
+    listings.title AS listing_title,
+    other_user.name AS other_user_name,
+    COALESCE(
+        (
+            SELECT body
+            FROM messages
+            WHERE messages.conversation_id = conversations.id
+            ORDER BY messages.created_at DESC
+            LIMIT 1
+        ), ''
+    )::text AS last_message
+FROM conversations
+    JOIN listings ON listings.id = conversations.listing_id
+    JOIN users AS other_user ON other_user.id = CASE
+        WHEN conversations.buyer_id = @user_id THEN conversations.seller_id
+        ELSE conversations.buyer_id
+    END
+WHERE (
+        conversations.buyer_id = @user_id
+        OR conversations.seller_id = @user_id
+    )
+    AND EXISTS (
+        SELECT 1
+        FROM messages
+        WHERE messages.conversation_id = conversations.id
+    )
+ORDER BY conversations.last_message_at DESC;

@@ -7,6 +7,7 @@ package db
 
 import (
 	"context"
+	"time"
 
 	"github.com/google/uuid"
 )
@@ -80,6 +81,81 @@ func (q *Queries) ListMessages(ctx context.Context, conversationID uuid.UUID) ([
 			&i.SenderID,
 			&i.Body,
 			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listMyConversations = `-- name: ListMyConversations :many
+SELECT conversations.id,
+    conversations.listing_id,
+    conversations.buyer_id,
+    conversations.seller_id,
+    conversations.last_message_at,
+    listings.title AS listing_title,
+    other_user.name AS other_user_name,
+    COALESCE(
+        (
+            SELECT body
+            FROM messages
+            WHERE messages.conversation_id = conversations.id
+            ORDER BY messages.created_at DESC
+            LIMIT 1
+        ), ''
+    )::text AS last_message
+FROM conversations
+    JOIN listings ON listings.id = conversations.listing_id
+    JOIN users AS other_user ON other_user.id = CASE
+        WHEN conversations.buyer_id = $1 THEN conversations.seller_id
+        ELSE conversations.buyer_id
+    END
+WHERE (
+        conversations.buyer_id = $1
+        OR conversations.seller_id = $1
+    )
+    AND EXISTS (
+        SELECT 1
+        FROM messages
+        WHERE messages.conversation_id = conversations.id
+    )
+ORDER BY conversations.last_message_at DESC
+`
+
+type ListMyConversationsRow struct {
+	ID            uuid.UUID
+	ListingID     uuid.UUID
+	BuyerID       uuid.UUID
+	SellerID      uuid.UUID
+	LastMessageAt time.Time
+	ListingTitle  string
+	OtherUserName string
+	LastMessage   string
+}
+
+func (q *Queries) ListMyConversations(ctx context.Context, userID uuid.UUID) ([]ListMyConversationsRow, error) {
+	rows, err := q.db.Query(ctx, listMyConversations, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListMyConversationsRow
+	for rows.Next() {
+		var i ListMyConversationsRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.ListingID,
+			&i.BuyerID,
+			&i.SellerID,
+			&i.LastMessageAt,
+			&i.ListingTitle,
+			&i.OtherUserName,
+			&i.LastMessage,
 		); err != nil {
 			return nil, err
 		}

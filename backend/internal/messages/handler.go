@@ -35,6 +35,15 @@ type messageResponse struct {
 	CreatedAt      time.Time `json:"createdAt"`
 }
 
+type conversationResponse struct {
+	ID            uuid.UUID `json:"id"`
+	ListingID     uuid.UUID `json:"listingId"`
+	ListingTitle  string    `json:"listingTitle"`
+	OtherUserName string    `json:"otherUserName"`
+	LastMessage   string    `json:"lastMessage"`
+	LastMessageAt time.Time `json:"lastMessageAt"`
+}
+
 func (h *Handler) Start(c *gin.Context) {
 	buyerID := c.MustGet("userID").(uuid.UUID)
 
@@ -148,6 +157,31 @@ func (h *Handler) History(c *gin.Context) {
 			SenderID:       m.SenderID,
 			Body:           m.Body,
 			CreatedAt:      m.CreatedAt,
+		})
+	}
+
+	c.JSON(http.StatusOK, response)
+}
+
+func (h *Handler) Inbox(c *gin.Context) {
+	userID := c.MustGet("userID").(uuid.UUID)
+
+	conversations, err := h.service.Inbox(c.Request.Context(), userID)
+	if err != nil {
+		log.Println("inbox:", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal error"})
+		return
+	}
+
+	response := make([]conversationResponse, 0, len(conversations))
+	for _, conv := range conversations {
+		response = append(response, conversationResponse{
+			ID:            conv.ID,
+			ListingID:     conv.ListingID,
+			ListingTitle:  conv.ListingTitle,
+			OtherUserName: conv.OtherUserName,
+			LastMessage:   conv.LastMessage,
+			LastMessageAt: conv.LastMessageAt,
 		})
 	}
 

@@ -27,6 +27,7 @@ type messageStore interface {
 	CreateMessage(ctx context.Context, arg db.CreateMessageParams) (db.Message, error)
 	TouchConversation(ctx context.Context, id uuid.UUID) error
 	ListMessages(ctx context.Context, conversationID uuid.UUID) ([]db.Message, error)
+	ListMyConversations(ctx context.Context, userID uuid.UUID) ([]db.ListMyConversationsRow, error)
 }
 
 type Service struct {
@@ -118,4 +119,13 @@ func (s *Service) History(ctx context.Context, conversationID, userID uuid.UUID)
 		return nil, fmt.Errorf("list messages: %w", err)
 	}
 	return messages, nil
+}
+
+func (s *Service) Inbox(ctx context.Context, userID uuid.UUID) ([]db.ListMyConversationsRow, error) {
+	conversations, err := s.store.ListMyConversations(ctx, userID)
+	if err != nil {
+		return nil, fmt.Errorf("list my conversations: %w", err)
+	}
+
+	return conversations, nil
 }
