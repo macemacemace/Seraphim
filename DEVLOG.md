@@ -80,3 +80,25 @@ Entries up to 15 Nov 2026 were written on 15 Nov from those session notes, when 
 - Missing: this log, a proposal (27 Nov), a deployed URL (14 Dec checkpoint), frontend tests, reusable components, error states for failed requests, README with AI disclosure, removing leftover starter files.
 - **Decision: state management is `useState` plus the URL.** Search, filters and sort are URL search params (`useSearchParams`), so links can be shared and the back button works. Everything else is local component state. I didn't add Redux or a global store because no state is shared between pages yet. When the nav bar needs the logged-in user on every page, React Context is the likely next step.
 - **Plan:** tests and README at the end before the deadline; reusable components and error states while finishing the profile page.
+
+## 15 - 16 Nov: components, mark as sold, delete listing
+
+- Moved the listing card out of the feed into its own `ListingCard` component, so the feed and my profile use the same card. Then a `LoadingDots` component for the loading state on three pages, and a `useCurrentUser` hook that loads the logged-in user.
+- "My listings" grid on the profile page, Sold badge on the card.
+- Mark as sold: a `PATCH /api/listings/:id/status` endpoint and a button that only the seller sees. It works both ways (sold and back to active), so a wrong click can be undone.
+- Delete listing: removes the listing and its photos from Cloudinary. It asks for confirmation first.
+- **Decision: delete the database row first, then the photos.** If deleting a photo fails, the listing is still gone for users, and the failure is only logged. The other order could leave a listing with broken photos.
+- **Decision: edit listing waits** until after messaging, because messaging is the core feature.
+- Stuck on: the profile showed the same photo on every card. My query compared `listing_id` without a table name, and SQL used the column from the inner table, so the condition was always true. Fixed with `listings.id`.
+- Stuck on: deleted photos still loaded from Cloudinary's CDN cache. Fixed by asking Cloudinary to invalidate the cached file.
+- My mistakes: the owner check compared the listing ID with the user ID again (the same mistake as in October); I forgot the `-- name:` line that sqlc needs, twice; a function pasted inside another function's closing brace; TypeScript's null check doesn't carry into a nested function, which confused me.
+- **Process: fewer commits.** I was committing after every small step, so now I commit when a whole feature works, usually 2 to 4 times per session.
+
+## 18 Nov: messaging starts
+
+- **Decision: one conversation per listing per buyer.** A buyer asking about the same listing twice gets the same chat. I rejected one chat per pair of users, because then questions about different listings would mix together.
+- Database: `conversations` (listing, buyer, seller, last read times for "Seen") and `messages`. The database blocks a seller from messaging themselves.
+- Start conversation endpoint: get or create, using `ON CONFLICT` so two quick clicks can't create two chats.
+- **Plan:** REST endpoints first (start chat, send, history, inbox), then the chat page, then WebSockets for live messages, then unread, Seen and typing. Real-time messaging is my "hard part" for the project.
+- My mistakes: table references in the singular (`seller` instead of `users`), a unique rule on the wrong columns that would have allowed only one buyer per listing, messages ordered newest first when a chat reads oldest first.
+- AI got it wrong: Claude gave me a whole new file at once when we started messaging. That's too much to follow, so we went back to small parts.

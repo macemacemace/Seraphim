@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
+	"unicode/utf8"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -11,13 +13,19 @@ import (
 )
 
 var (
-	ErrListingNotFound = errors.New("listing not found")
-	ErrOwnListing      = errors.New("this listing is yours")
+	ErrListingNotFound      = errors.New("listing not found")
+	ErrOwnListing           = errors.New("this listing is yours")
+	ErrConversationNotFound = errors.New("conversation not found")
+	ErrNotParticipant       = errors.New("you are not part of this conversation")
+	ErrInvalidMessage       = errors.New("message must be 1 to 2000 characters")
 )
 
 type messageStore interface {
 	GetListing(ctx context.Context, id uuid.UUID) (db.GetListingRow, error)
 	StartConversation(ctx context.Context, arg db.StartConversationParams) (db.Conversation, error)
+	GetConversation(ctx context.Context, id uuid.UUID) (db.Conversation, error)
+	CreateMessage(ctx context.Context, arg db.CreateMessageParams) (db.Message, error)
+	TouchConversation(ctx context.Context, id uuid.UUID) error
 }
 
 type Service struct {
@@ -52,4 +60,40 @@ func (s *Service) Start(ctx context.Context, listingID, buyerID uuid.UUID) (db.C
 	}
 
 	return conversation, nil
+}
+
+func (s *Service) Send(ctx context.Context, conversationID, senderID uuid.UUID, body string) (db.Message, error) {
+	body = strings.TrimSpace(body)
+	if body == "" || utf8.RuneCountInString(body) > 2000 {
+		return db.Message{}, ErrInvalidMessage
+	}
+
+	conversation, err := s.store.GetConversation(ctx, conversationID)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return db.Message{}, ErrConversationNotFound
+		}
+
+		return db.Message{}, fmt.Errorf("get conversation: %w", err)
+	}
+
+	if senderID != conversation.SellerID && senderID != conversation.BuyerID {
+		return db.Message{}, ErrNotParticipant
+	}
+
+	message, err := s.store.CreateMessage(ctx, db.CreateMessageParams{
+		ConversationID: conversation.ID,
+		SenderID:       senderID,
+		Body:           body,
+	})
+	if err != nil {
+		return db.Message{}, fmt.Errorf("create message: %w", err)
+	}
+
+	err = s.store.TouchConversation(ctx, conversation.ID)
+	if err != nil {
+		return db.Message{}, fmt.Errorf("touch conversation: %w", err)
+	}
+
+	return message, nil
 }

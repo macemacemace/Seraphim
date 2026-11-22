@@ -4,6 +4,7 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	"time"
 
 	"github.com/google/uuid"
 
@@ -20,6 +21,18 @@ func NewHandler(service *Service) *Handler {
 
 type startRequest struct {
 	ListingID string `json:"listingId"`
+}
+
+type sendRequest struct {
+	Body string `json:"body"`
+}
+
+type messageResponse struct {
+	ID             uuid.UUID `json:"id"`
+	ConversationID uuid.UUID `json:"conversationId"`
+	SenderID       uuid.UUID `json:"senderId"`
+	Body           string    `json:"body"`
+	CreatedAt      time.Time `json:"createdAt"`
 }
 
 func (h *Handler) Start(c *gin.Context) {
@@ -56,4 +69,48 @@ func (h *Handler) Start(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{"id": conversation.ID})
 
+}
+
+func (h *Handler) Send(c *gin.Context) {
+	senderID := c.MustGet("userID").(uuid.UUID)
+
+	conversationID, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid conversation id"})
+		return
+	}
+
+	var req sendRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request"})
+		return
+	}
+
+	message, err := h.service.Send(c.Request.Context(), conversationID, senderID, req.Body)
+	if err != nil {
+		if errors.Is(err, ErrInvalidMessage) {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
+		if errors.Is(err, ErrConversationNotFound) {
+			c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+			return
+		}
+		if errors.Is(err, ErrNotParticipant) {
+			c.JSON(http.StatusForbidden, gin.H{"error": err.Error()})
+			return
+		}
+
+		log.Println("send message:", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal error"})
+		return
+	}
+
+	c.JSON(http.StatusCreated, messageResponse{
+		ID:             message.ID,
+		ConversationID: message.ConversationID,
+		SenderID:       message.SenderID,
+		Body:           message.Body,
+		CreatedAt:      message.CreatedAt,
+	})
 }

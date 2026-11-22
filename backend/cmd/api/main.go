@@ -103,6 +103,8 @@ func main() {
 
 	api.POST("/conversations", auth.RequireAuth([]byte(jwtSecret)), messagesHandler.Start)
 
+	api.POST("/conversations/:id/messages", auth.RequireAuth([]byte(jwtSecret)), messagesHandler.Send)
+
 	api.GET("/listings", listingsHandler.ListNearby)
 	api.GET("/health", func(c *gin.Context) {
 		ctx, cancel := context.WithTimeout(c.Request.Context(), 2*time.Second)
