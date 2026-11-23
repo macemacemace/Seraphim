@@ -46,3 +46,12 @@ export type ConversationDetails = {
   sellerId: string;
   sellerName: string;
 };
+
+export type Conversation = {
+  id: string;
+  listingId: string;
+  listingTitle: string;
+  otherUserName: string;
+  lastMessage: string;
+  lastMessageAt: string;
+};
