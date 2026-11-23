@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { NavLink } from "react-router";
 import type { Conversation } from "../types";
 import { timeAgo } from "../timeAgo";
 
@@ -11,14 +11,14 @@ export default function InboxList({ conversations }: InboxListProps) {
     <ul className="inbox-list">
       {conversations.map((conversation) => (
         <li key={conversation.id}>
-          <Link to={`/messages/${conversation.id}`} className="inbox-row">
+          <NavLink to={`/messages/${conversation.id}`} className="inbox-row">
             <span className="inbox-name">{conversation.otherUserName}</span>
             <span className="inbox-listing">{conversation.listingTitle}</span>
             <span className="inbox-preview">{conversation.lastMessage}</span>
             <span className="inbox-time">
               {timeAgo(conversation.lastMessageAt)}
             </span>
-          </Link>
+          </NavLink>
         </li>
       ))}
     </ul>

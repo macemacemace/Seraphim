@@ -784,3 +784,36 @@ img.listing-photo {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+.messages-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 24px 0;
+}
+
+@media (min-width: 768px) {
+  .messages-layout {
+    flex-direction:row;
+    align-items: flex-start;
+  }
+
+  .messages-sidebar {
+    width: 320px;
+    flex-shrink: 0;
+  }
+
+  .messages-chat {
+    flex: 1;
+  }
+}
+.inbox-time {
+  grid-column: 2;
+  grid-row: 1;
+}
+.inbox-row.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
