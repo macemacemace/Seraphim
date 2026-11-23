@@ -107,6 +107,7 @@ func main() {
 
 	api.GET("/conversations/:id/messages", auth.RequireAuth([]byte(jwtSecret)), messagesHandler.History)
 	api.GET("/conversations", auth.RequireAuth([]byte(jwtSecret)), messagesHandler.Inbox)
+	api.GET("/conversations/:id", auth.RequireAuth([]byte(jwtSecret)), messagesHandler.Details)
 	api.GET("/listings", listingsHandler.ListNearby)
 	api.GET("/health", func(c *gin.Context) {
 		ctx, cancel := context.WithTimeout(c.Request.Context(), 2*time.Second)

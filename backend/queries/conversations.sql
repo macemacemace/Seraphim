@@ -54,3 +54,16 @@ WHERE (
         WHERE messages.conversation_id = conversations.id
     )
 ORDER BY conversations.last_message_at DESC;
+-- name: GetConversationDetails :one
+SELECT conversations.id,
+    conversations.listing_id,
+    conversations.buyer_id,
+    conversations.seller_id,
+    listings.title AS listing_title,
+    buyers.name AS buyer_name,
+    sellers.name AS seller_name
+FROM conversations
+    JOIN listings ON listings.id = conversations.listing_id
+    JOIN users AS buyers ON buyers.id = conversations.buyer_id
+    JOIN users AS sellers ON sellers.id = conversations.seller_id
+WHERE conversations.id = @id;

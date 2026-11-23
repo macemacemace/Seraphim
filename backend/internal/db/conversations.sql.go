@@ -59,6 +59,46 @@ func (q *Queries) GetConversation(ctx context.Context, id uuid.UUID) (Conversati
 	return i, err
 }
 
+const getConversationDetails = `-- name: GetConversationDetails :one
+SELECT conversations.id,
+    conversations.listing_id,
+    conversations.buyer_id,
+    conversations.seller_id,
+    listings.title AS listing_title,
+    buyers.name AS buyer_name,
+    sellers.name AS seller_name
+FROM conversations
+    JOIN listings ON listings.id = conversations.listing_id
+    JOIN users AS buyers ON buyers.id = conversations.buyer_id
+    JOIN users AS sellers ON sellers.id = conversations.seller_id
+WHERE conversations.id = $1
+`
+
+type GetConversationDetailsRow struct {
+	ID           uuid.UUID
+	ListingID    uuid.UUID
+	BuyerID      uuid.UUID
+	SellerID     uuid.UUID
+	ListingTitle string
+	BuyerName    string
+	SellerName   string
+}
+
+func (q *Queries) GetConversationDetails(ctx context.Context, id uuid.UUID) (GetConversationDetailsRow, error) {
+	row := q.db.QueryRow(ctx, getConversationDetails, id)
+	var i GetConversationDetailsRow
+	err := row.Scan(
+		&i.ID,
+		&i.ListingID,
+		&i.BuyerID,
+		&i.SellerID,
+		&i.ListingTitle,
+		&i.BuyerName,
+		&i.SellerName,
+	)
+	return i, err
+}
+
 const listMessages = `-- name: ListMessages :many
 SELECT id, conversation_id, sender_id, body, created_at
 FROM messages

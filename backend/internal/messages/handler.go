@@ -35,6 +35,15 @@ type messageResponse struct {
 	CreatedAt      time.Time `json:"createdAt"`
 }
 
+type conversationDetailsResponse struct {
+	ID           uuid.UUID `json:"id"`
+	ListingID    uuid.UUID `json:"listingId"`
+	ListingTitle string    `json:"listingTitle"`
+	BuyerID      uuid.UUID `json:"buyerId"`
+	BuyerName    string    `json:"buyerName"`
+	SellerID     uuid.UUID `json:"sellerId"`
+	SellerName   string    `json:"sellerName"`
+}
 type conversationResponse struct {
 	ID            uuid.UUID `json:"id"`
 	ListingID     uuid.UUID `json:"listingId"`
@@ -186,4 +195,40 @@ func (h *Handler) Inbox(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, response)
+}
+
+func (h *Handler) Details(c *gin.Context) {
+	userID := c.MustGet("userID").(uuid.UUID)
+
+	conversationID, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid conversation id"})
+		return
+	}
+
+	details, err := h.service.Details(c.Request.Context(), conversationID, userID)
+	if err != nil {
+		if errors.Is(err, ErrConversationNotFound) {
+			c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+			return
+		}
+		if errors.Is(err, ErrNotParticipant) {
+			c.JSON(http.StatusForbidden, gin.H{"error": err.Error()})
+			return
+		}
+
+		log.Println("message details:", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal error"})
+		return
+	}
+
+	c.JSON(http.StatusOK, conversationDetailsResponse{
+		ID:           details.ID,
+		ListingID:    details.ListingID,
+		ListingTitle: details.ListingTitle,
+		BuyerID:      details.BuyerID,
+		BuyerName:    details.BuyerName,
+		SellerID:     details.SellerID,
+		SellerName:   details.SellerName,
+	})
 }

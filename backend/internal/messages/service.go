@@ -28,6 +28,7 @@ type messageStore interface {
 	TouchConversation(ctx context.Context, id uuid.UUID) error
 	ListMessages(ctx context.Context, conversationID uuid.UUID) ([]db.Message, error)
 	ListMyConversations(ctx context.Context, userID uuid.UUID) ([]db.ListMyConversationsRow, error)
+	GetConversationDetails(ctx context.Context, id uuid.UUID) (db.GetConversationDetailsRow, error)
 }
 
 type Service struct {
@@ -128,4 +129,20 @@ func (s *Service) Inbox(ctx context.Context, userID uuid.UUID) ([]db.ListMyConve
 	}
 
 	return conversations, nil
+}
+
+func (s *Service) Details(ctx context.Context, conversationID, userID uuid.UUID) (db.GetConversationDetailsRow, error) {
+	details, err := s.store.GetConversationDetails(ctx, conversationID)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return db.GetConversationDetailsRow{}, ErrConversationNotFound
+		}
+		return db.GetConversationDetailsRow{}, fmt.Errorf("get conversation details: %w", err)
+	}
+
+	if userID != details.BuyerID && userID != details.SellerID {
+		return db.GetConversationDetailsRow{}, ErrNotParticipant
+	}
+
+	return details, nil
 }
