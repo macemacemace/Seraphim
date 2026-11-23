@@ -794,6 +794,15 @@ img.listing-photo {
   padding: 24px 0;
 }
 
+.chat-open .messages-sidebar {
+  display: none;
+}
+
+.chat-back {
+  display: inline-block;
+  margin-bottom: 8px;
+}
+
 @media (min-width: 768px) {
   .messages-layout {
     flex-direction:row;
@@ -807,6 +816,14 @@ img.listing-photo {
 
   .messages-chat {
     flex: 1;
+  }
+
+  .chat-open .messages-sidebar {
+    display: block;
+  }
+
+  .chat-back {
+    display: none;
   }
 }
 .inbox-time {

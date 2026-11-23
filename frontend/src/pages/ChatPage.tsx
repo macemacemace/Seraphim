@@ -102,6 +102,9 @@ export default function ChatPage() {
     <main className="chat-page">
       {details && (
         <header className="chat-header">
+          <Link to="/messages" className="back-link chat-back">
+            ← Chats
+          </Link>
           <h1>{otherName}</h1>
           <Link
             to={`/listings/${details.listingId}`}
