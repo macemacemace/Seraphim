@@ -236,7 +236,9 @@ export default function ListingPage() {
       </p>
       <p className="listing-type">{listing.type}</p>
       <p className="listing-description">{listing.description}</p>
-      <p className="listing-date">Listed on {listedDate}</p>
+      <p className="listing-date">
+        Listed on {listedDate} by {listing.sellerName}
+      </p>
 
       {user && user.id === listing.sellerId && (
         <div className="seller-actions">

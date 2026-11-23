@@ -20,6 +20,7 @@ export type Listing = {
   coverUrl?: string;
   createdAt: string;
   status?: string;
+  sellerName?: string;
 };
 
 export type User = {

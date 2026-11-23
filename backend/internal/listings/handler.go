@@ -30,8 +30,9 @@ type updateStatusRequest struct {
 
 type listingDetailResponse struct {
 	createListingResponse
-	Photos []photoResponse `json:"photos"`
-	Status string          `json:"status"`
+	Photos     []photoResponse `json:"photos"`
+	Status     string          `json:"status"`
+	SellerName string          `json:"sellerName"`
 }
 type createListingRequest struct {
 	Type        string  `json:"type"`
@@ -150,8 +151,9 @@ func (h *Handler) Get(c *gin.Context) {
 			Lng:         listing.Lng,
 			CreatedAt:   listing.CreatedAt,
 		},
-		Photos: photoList,
-		Status: listing.Status,
+		Photos:     photoList,
+		Status:     listing.Status,
+		SellerName: listing.SellerName,
 	})
 
 }

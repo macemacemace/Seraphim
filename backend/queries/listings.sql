@@ -37,9 +37,14 @@ SELECT id,
     ST_Y(location::geometry)::float8 AS lat,
     ST_X(location::geometry)::float8 AS lng,
     created_at,
-    updated_at
+    updated_at,
+    (
+        SELECT name
+        FROM users
+        WHERE users.id = listings.seller_id
+    ) AS seller_name
 FROM listings
-WHERE id = @id;
+WHERE listings.id = @id;
 -- name: ListNearbyListings :many
 SELECT id,
     seller_id,

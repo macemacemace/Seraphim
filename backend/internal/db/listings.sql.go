@@ -114,9 +114,14 @@ SELECT id,
     ST_Y(location::geometry)::float8 AS lat,
     ST_X(location::geometry)::float8 AS lng,
     created_at,
-    updated_at
+    updated_at,
+    (
+        SELECT name
+        FROM users
+        WHERE users.id = listings.seller_id
+    ) AS seller_name
 FROM listings
-WHERE id = $1
+WHERE listings.id = $1
 `
 
 type GetListingRow struct {
@@ -131,6 +136,7 @@ type GetListingRow struct {
 	Lng         float64
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
+	SellerName  string
 }
 
 func (q *Queries) GetListing(ctx context.Context, id uuid.UUID) (GetListingRow, error) {
@@ -148,6 +154,7 @@ func (q *Queries) GetListing(ctx context.Context, id uuid.UUID) (GetListingRow, 
 		&i.Lng,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.SellerName,
 	)
 	return i, err
 }
