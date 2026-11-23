@@ -117,11 +117,24 @@ export default function ChatPage() {
           if (user && message.senderId === user.id) {
             bubbleClass = "bubble mine";
           }
+          let senderName = "";
+          if (details) {
+            if (message.senderId === details.buyerId) {
+              senderName = details.buyerName;
+            } else {
+              senderName = details.sellerName;
+            }
+          }
+          let rowClass = "message-row theirs";
+          if (user && message.senderId === user.id) {
+            rowClass = "message-row mine";
+          }
 
           return (
-            <p key={message.id} className={bubbleClass}>
-              {message.body}
-            </p>
+            <div key={message.id} className={rowClass}>
+              <span className="bubble-name">{senderName}</span>
+              <p className={bubbleClass}>{message.body}</p>
+            </div>
           );
         })}
       </div>

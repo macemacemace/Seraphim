@@ -711,3 +711,24 @@ img.listing-photo {
     width: auto;
   }
 }
+.message-row {
+  display: flex;
+  flex-direction: column;
+  max-width: 75%;
+}
+
+.message-row.mine {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.message-row.theirs {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+.bubble-name {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0 6px 2px;
+}
