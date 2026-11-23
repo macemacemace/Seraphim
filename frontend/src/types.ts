@@ -36,3 +36,13 @@ export type Message = {
   body: string;
   createdAt: string;
 };
+
+export type ConversationDetails = {
+  id: string;
+  listingId: string;
+  listingTitle: string;
+  buyerId: string;
+  buyerName: string;
+  sellerId: string;
+  sellerName: string;
+};

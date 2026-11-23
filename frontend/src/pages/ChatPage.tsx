@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
-import type { Message } from "../types";
+import type { Message, ConversationDetails } from "../types";
 import LoadingDots from "../components/LoadingDots";
 import { useCurrentUser } from "../useCurrentUser";
+import { Link } from "react-router";
 
 export default function ChatPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [messages, setMessages] = useState<Message[]>([]);
+  const [details, setDetails] = useState<ConversationDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [text, setText] = useState("");
   const user = useCurrentUser();
@@ -31,6 +33,21 @@ export default function ChatPage() {
       .then((data: Message[]) => {
         setMessages(data);
         setLoading(false);
+      });
+
+    fetch(`/api/conversations/${id}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => {
+        if (!res.ok) {
+          return null;
+        }
+        return res.json();
+      })
+      .then((data) => {
+        if (data) {
+          setDetails(data);
+        }
       });
   }, [id, navigate]);
 
@@ -72,8 +89,28 @@ export default function ChatPage() {
     );
   }
 
+  let otherName = "";
+  if (details && user) {
+    if (user.id === details.buyerId) {
+      otherName = details.sellerName;
+    } else {
+      otherName = details.buyerName;
+    }
+  }
+
   return (
     <main className="chat-page">
+      {details && (
+        <header className="chat-header">
+          <h1>{otherName}</h1>
+          <Link
+            to={`/listings/${details.listingId}`}
+            className="chat-listing-link"
+          >
+            {details.listingTitle}
+          </Link>
+        </header>
+      )}
       <div className="chat-messages">
         {messages.map((message) => {
           let bubbleClass = "bubble theirs";

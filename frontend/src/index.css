@@ -568,7 +568,7 @@ img.listing-photo {
 
 .logout-button,
 .status-button {
-  margin-top: 16px;
+
   padding: 10px 24px;
   font-size: 16px;
   font-family: inherit;
@@ -580,16 +580,16 @@ img.listing-photo {
 }
 
 .delete-button {
-  margin-top: 8px;
+  
   padding: 10px 24px;
   font-size: 16px;
   font-family: inherit;
   background: transparent;
-  color: white;
+  color: #C0392B;
   border: 1px solid #C0392B;
   border-radius: 8px;
   cursor: pointer;
-  background-color: #C0392B;
+
   font-weight: 600;
   
 }
@@ -663,4 +663,51 @@ img.listing-photo {
   background: var(--accent);
   color: var(--on-accent);
   cursor: pointer;
+}
+.chat-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.chat-header h1 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.chat-listing-link {
+  color: var(--text);
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.chat-listing-link:hover {
+  text-decoration: underline;
+}
+
+.message-button {
+  width: 100%;
+  margin-top: 16px;
+  padding: 12px 24px;
+  font-size: 16px;
+  font-family: inherit;
+  font-weight: 600;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+  cursor: pointer;
+}
+
+.message-button:hover {
+  opacity: 0.9;
+}
+
+@media (min-width: 768px) {
+  .message-button {
+    width: auto;
+  }
 }
