@@ -148,7 +148,20 @@ SELECT conversations.id,
             ORDER BY messages.created_at DESC
             LIMIT 1
         ), ''
-    )::text AS last_message
+    )::text AS last_message,
+    EXISTS (
+        SELECT 1
+        FROM messages
+        WHERE messages.conversation_id = conversations.id
+            AND messages.sender_id <> $1
+            AND messages.created_at > COALESCE (
+                CASE
+                    WHEN conversations.buyer_id = $1 THEN conversations.buyer_last_read_at
+                    ELSE conversations.seller_last_read_at
+                END,
+                '-infinity'
+            )
+    ) AS unread
 FROM conversations
     JOIN listings ON listings.id = conversations.listing_id
     JOIN users AS other_user ON other_user.id = CASE
@@ -176,6 +189,7 @@ type ListMyConversationsRow struct {
 	ListingTitle  string
 	OtherUserName string
 	LastMessage   string
+	Unread        bool
 }
 
 func (q *Queries) ListMyConversations(ctx context.Context, userID uuid.UUID) ([]ListMyConversationsRow, error) {
@@ -196,6 +210,7 @@ func (q *Queries) ListMyConversations(ctx context.Context, userID uuid.UUID) ([]
 			&i.ListingTitle,
 			&i.OtherUserName,
 			&i.LastMessage,
+			&i.Unread,
 		); err != nil {
 			return nil, err
 		}
@@ -205,6 +220,29 @@ func (q *Queries) ListMyConversations(ctx context.Context, userID uuid.UUID) ([]
 		return nil, err
 	}
 	return items, nil
+}
+
+const markConversationRead = `-- name: MarkConversationRead :exec
+UPDATE conversations
+SET buyer_last_read_at = CASE
+        WHEN buyer_id = $1 THEN now()
+        ELSE buyer_last_read_at
+    END,
+    seller_last_read_at = CASE
+        WHEN seller_id = $1 THEN now()
+        ELSE conversations.seller_last_read_at
+    END
+WHERE id = $2
+`
+
+type MarkConversationReadParams struct {
+	UserID uuid.UUID
+	ID     uuid.UUID
+}
+
+func (q *Queries) MarkConversationRead(ctx context.Context, arg MarkConversationReadParams) error {
+	_, err := q.db.Exec(ctx, markConversationRead, arg.UserID, arg.ID)
+	return err
 }
 
 const startConversation = `-- name: StartConversation :one

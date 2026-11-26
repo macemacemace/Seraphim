@@ -51,6 +51,7 @@ type conversationResponse struct {
 	OtherUserName string    `json:"otherUserName"`
 	LastMessage   string    `json:"lastMessage"`
 	LastMessageAt time.Time `json:"lastMessageAt"`
+	Unread        bool      `json:"unread"`
 }
 
 func (h *Handler) Start(c *gin.Context) {
@@ -191,6 +192,7 @@ func (h *Handler) Inbox(c *gin.Context) {
 			OtherUserName: conv.OtherUserName,
 			LastMessage:   conv.LastMessage,
 			LastMessageAt: conv.LastMessageAt,
+			Unread:        conv.Unread,
 		})
 	}
 
@@ -231,4 +233,32 @@ func (h *Handler) Details(c *gin.Context) {
 		SellerID:     details.SellerID,
 		SellerName:   details.SellerName,
 	})
+}
+
+func (h *Handler) MarkRead(c *gin.Context) {
+	userID := c.MustGet("userID").(uuid.UUID)
+
+	conversationID, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid conversation id"})
+		return
+	}
+
+	err = h.service.MarkRead(c.Request.Context(), conversationID, userID)
+	if err != nil {
+		if errors.Is(err, ErrConversationNotFound) {
+			c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+			return
+		}
+		if errors.Is(err, ErrNotParticipant) {
+			c.JSON(http.StatusForbidden, gin.H{"error": err.Error()})
+			return
+		}
+
+		log.Println("mark read:", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal error"})
+		return
+	}
+
+	c.Status(http.StatusNoContent)
 }

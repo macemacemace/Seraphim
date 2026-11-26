@@ -37,7 +37,20 @@ SELECT conversations.id,
             ORDER BY messages.created_at DESC
             LIMIT 1
         ), ''
-    )::text AS last_message
+    )::text AS last_message,
+    EXISTS (
+        SELECT 1
+        FROM messages
+        WHERE messages.conversation_id = conversations.id
+            AND messages.sender_id <> @user_id
+            AND messages.created_at > COALESCE (
+                CASE
+                    WHEN conversations.buyer_id = @user_id THEN conversations.buyer_last_read_at
+                    ELSE conversations.seller_last_read_at
+                END,
+                '-infinity'
+            )
+    ) AS unread
 FROM conversations
     JOIN listings ON listings.id = conversations.listing_id
     JOIN users AS other_user ON other_user.id = CASE
@@ -67,3 +80,14 @@ FROM conversations
     JOIN users AS buyers ON buyers.id = conversations.buyer_id
     JOIN users AS sellers ON sellers.id = conversations.seller_id
 WHERE conversations.id = @id;
+-- name: MarkConversationRead :exec
+UPDATE conversations
+SET buyer_last_read_at = CASE
+        WHEN buyer_id = @user_id THEN now()
+        ELSE buyer_last_read_at
+    END,
+    seller_last_read_at = CASE
+        WHEN seller_id = @user_id THEN now()
+        ELSE conversations.seller_last_read_at
+    END
+WHERE id = @id;

@@ -834,3 +834,14 @@ img.listing-photo {
   border-color: var(--accent);
   box-shadow: 0 0 0 1px var(--accent);
 }
+
+
+.unread-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: middle;
+}

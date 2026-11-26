@@ -29,6 +29,7 @@ type messageStore interface {
 	ListMessages(ctx context.Context, conversationID uuid.UUID) ([]db.Message, error)
 	ListMyConversations(ctx context.Context, userID uuid.UUID) ([]db.ListMyConversationsRow, error)
 	GetConversationDetails(ctx context.Context, id uuid.UUID) (db.GetConversationDetailsRow, error)
+	MarkConversationRead(ctx context.Context, arg db.MarkConversationReadParams) error
 }
 
 type Service struct {
@@ -145,4 +146,30 @@ func (s *Service) Details(ctx context.Context, conversationID, userID uuid.UUID)
 	}
 
 	return details, nil
+}
+
+func (s *Service) MarkRead(ctx context.Context, conversationID, userID uuid.UUID) error {
+	conversation, err := s.store.GetConversation(ctx, conversationID)
+
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return ErrConversationNotFound
+		}
+		return fmt.Errorf("get conversation: %w", err)
+	}
+
+	if userID != conversation.BuyerID && userID != conversation.SellerID {
+		return ErrNotParticipant
+	}
+
+	err = s.store.MarkConversationRead(ctx, db.MarkConversationReadParams{
+		ID:     conversation.ID,
+		UserID: userID,
+	})
+
+	if err != nil {
+		return fmt.Errorf("mark conversation read: %w", err)
+	}
+
+	return nil
 }

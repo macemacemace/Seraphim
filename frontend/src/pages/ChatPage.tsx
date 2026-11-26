@@ -49,6 +49,10 @@ export default function ChatPage() {
           setDetails(data);
         }
       });
+    fetch(`/api/conversations/${id}/read`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+    });
   }, [id, navigate]);
 
   function handleSend(e: React.SubmitEvent<HTMLFormElement>) {

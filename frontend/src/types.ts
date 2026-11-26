@@ -54,4 +54,5 @@ export type Conversation = {
   otherUserName: string;
   lastMessage: string;
   lastMessageAt: string;
+  unread: boolean;
 };
