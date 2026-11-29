@@ -22,7 +22,7 @@ func newAccessToken(userID uuid.UUID, secret []byte) (string, error) {
 	return token.SignedString(secret)
 }
 
-func parseAccessToken(tokenString string, secret []byte) (uuid.UUID,
+func ParseAccessToken(tokenString string, secret []byte) (uuid.UUID,
 	error) {
 	claims := &jwt.RegisteredClaims{}
 

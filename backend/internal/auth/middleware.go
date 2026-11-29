@@ -17,7 +17,7 @@ func RequireAuth(secret []byte) gin.HandlerFunc {
 			return
 		}
 
-		userID, err := parseAccessToken(tokenString, secret)
+		userID, err := ParseAccessToken(tokenString, secret)
 
 		if err != nil {
 			ctx.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
