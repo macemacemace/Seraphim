@@ -102,3 +102,39 @@ Entries up to 15 Nov 2026 were written on 15 Nov from those session notes, when 
 - **Plan:** REST endpoints first (start chat, send, history, inbox), then the chat page, then WebSockets for live messages, then unread, Seen and typing. Real-time messaging is my "hard part" for the project.
 - My mistakes: table references in the singular (`seller` instead of `users`), a unique rule on the wrong columns that would have allowed only one buyer per listing, messages ordered newest first when a chat reads oldest first.
 - AI got it wrong: Claude gave me a whole new file at once when we started messaging. That's too much to follow, so we went back to small parts.
+
+## 22 Nov: send, history, inbox, chat page
+
+- REST endpoints for messaging: send a message, load a chat's history, and my inbox (every chat with the listing title, the other person's name and the last message).
+- Every endpoint checks that the user is the buyer or the seller of the chat, otherwise 403. Messages are trimmed and limited to 2000 characters, counted as characters and not bytes, because Macedonian text uses Cyrillic letters that take 2 bytes each.
+- "Message seller" button on the listing page and a chat page with bubbles (mine on the right, theirs on the left).
+- **Decision: the inbox only lists chats that have at least one message,** so clicking "Message seller" and leaving doesn't create empty chats in the seller's inbox.
+- My mistakes: I put the happy path inside the `if err != nil` block, pasted query pieces after the `;` of the query twice, and used the chat id where I needed my user id to decide which bubbles are mine.
+- AI helped: when my chat page was a mess I asked Claude to rewrite it, and it listed the 5 things it changed so I could see what I had wrong.
+
+## 23 Nov: names, chat header, messages layout
+
+- The listing page shows who listed it. The chat shows a header with who you're talking to and a link to the listing, and each bubble has the sender's name above it.
+- A conversation details endpoint that returns both names, with the same participant check.
+- **Decision: no separate inbox page.** On desktop the chat list is a sidebar next to the open chat (nested routes with `<Outlet />`). On a phone the open chat is full screen with a "Chats" back link. I rejected a slide-in drawer for now because a back link is simpler and works; the drawer can come in polish week.
+- Stuck on: the JSON key from Go, the TypeScript type and the JSX all have to use the same name. I had three different spellings and the name just didn't show up, without any error.
+- My mistakes: I put the details fetch outside the `useEffect` twice (no token there, and it fetched on every render), and my phone CSS rules came after the desktop ones, so the later rule won.
+
+## 26 Nov: unread dots
+
+- A dot on chats with messages I haven't read. The inbox query checks if the other person sent a message after the time I last opened the chat.
+- Opening a chat calls `POST /conversations/:id/read`, which saves the time for my side only (buyer or seller).
+- **Decision: a single unread flag instead of an unread count,** because a dot is enough for the list. A count comes back with the nav bar badge.
+- Stuck on: the dot sometimes stayed on the chat I had open, because the list reloads at the same time as the "read" request. Fixed by never showing the dot on the open chat.
+- Stuck on: my PC had an unpushed commit for the same feature that I had finished on the laptop, and syncing left git in a half-finished rebase with conflict markers. Fixed by aborting the rebase and resetting the PC to the laptop version, which had everything.
+- My mistakes: a `CASE` that returned the user ids instead of the read times (sqlc accepted it, Postgres would have failed at runtime), and I didn't know TypeScript's `!==` yet.
+
+## 29 Nov: scope check, WebSocket hub
+
+- Compared what's left with the time until 27 Dec. **Decision:** email verification, password reset and Google sign-in move to after the deadline, I'll build them on my own. Favourites stay in, after deploy. Trust and safety (report, block) and the info and legal page come at the end.
+- Started WebSockets, my "hard part". The hub is a phone book: user id to the set of that user's open connections (laptop and phone at the same time). It has `Add`, `Remove` and `Send`, and `Send` cleans up dead connections.
+- The hub is guarded by a mutex, because every connection runs in its own goroutine and Go maps can't be written from two goroutines at once. It also makes writes take turns, since a WebSocket connection only allows one writer at a time.
+- The WebSocket handler checks the token from the URL (`/api/ws?token=...`) before upgrading, because browsers can't send an `Authorization` header when opening a WebSocket. Then it registers the connection and keeps reading until the tab closes.
+- To share the token check with the new package I renamed `parseAccessToken` to `ParseAccessToken`: in Go a capital first letter is what makes a function public.
+- My mistakes: curly braces instead of brackets around the imports, `Lock` instead of `Unlock` in the `defer` (that would freeze the server the first time anyone connects, a deadlock), and calling `Remove` from inside itself.
+- Next: the `/api/ws` route, then pushing new messages through the hub, then the React side.
