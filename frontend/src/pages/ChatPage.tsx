@@ -55,6 +55,37 @@ export default function ChatPage() {
     });
   }, [id, navigate]);
 
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      return;
+    }
+
+    const ws = new WebSocket(
+      `ws://${window.location.host}/api/ws?token=${token}`,
+    );
+
+    ws.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+
+      if (data.type !== "message" || data.message.conversationId !== id) {
+        return;
+      }
+
+      setMessages((current) => {
+        const alreadyThere = current.some((m) => m.id === data.message.id);
+        if (alreadyThere) {
+          return current;
+        }
+        return [...current, data.message];
+      });
+    };
+
+    return () => {
+      ws.close();
+    };
+  }, [id]);
+
   function handleSend(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
 
