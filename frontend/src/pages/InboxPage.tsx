@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useNavigate, Outlet, useParams } from "react-router";
-import type { Conversation } from "../types";
+import type { Conversation, LiveEvent } from "../types";
 import LoadingDots from "../components/LoadingDots";
 import InboxList from "../components/InboxList";
 
@@ -9,6 +9,8 @@ export default function InboxPage() {
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   const { id } = useParams();
+  const [refresh, setRefresh] = useState(0);
+  const listeners = useRef(new Set<(event: LiveEvent) => void>());
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -29,7 +31,29 @@ export default function InboxPage() {
         setConversations(data);
         setLoading(false);
       });
-  }, [navigate]);
+  }, [navigate, refresh]);
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      return;
+    }
+
+    const ws = new WebSocket(
+      `ws://${window.location.host}/api/ws?token=${token}`,
+    );
+
+    ws.onmessage = (event) => {
+      const data: LiveEvent = JSON.parse(event.data);
+      listeners.current.forEach((listener) => listener(data));
+
+      setRefresh((n) => n + 1);
+    };
+
+    return () => {
+      ws.close();
+    };
+  }, []);
 
   if (loading) {
     return (
@@ -37,6 +61,13 @@ export default function InboxPage() {
         <LoadingDots />
       </main>
     );
+  }
+
+  function subscribe(listener: (event: LiveEvent) => void) {
+    listeners.current.add(listener);
+    return () => {
+      listeners.current.delete(listener);
+    };
   }
 
   let layoutClass = "messages-layout";
@@ -57,7 +88,7 @@ export default function InboxPage() {
       </aside>
 
       <section className="messages-chat">
-        <Outlet />
+        <Outlet context={subscribe} />
       </section>
     </main>
   );

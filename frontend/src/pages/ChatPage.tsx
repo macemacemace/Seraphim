@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router";
-import type { Message, ConversationDetails } from "../types";
+import { useNavigate, useParams, useOutletContext } from "react-router";
+import type { Message, ConversationDetails, Subscribe } from "../types";
 import LoadingDots from "../components/LoadingDots";
 import { useCurrentUser } from "../useCurrentUser";
 import { Link } from "react-router";
@@ -13,6 +13,7 @@ export default function ChatPage() {
   const [loading, setLoading] = useState(true);
   const [text, setText] = useState("");
   const user = useCurrentUser();
+  const subscribe = useOutletContext<Subscribe>();
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -56,18 +57,7 @@ export default function ChatPage() {
   }, [id, navigate]);
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-      return;
-    }
-
-    const ws = new WebSocket(
-      `ws://${window.location.host}/api/ws?token=${token}`,
-    );
-
-    ws.onmessage = (event) => {
-      const data = JSON.parse(event.data);
-
+    return subscribe((data) => {
       if (data.type !== "message" || data.message.conversationId !== id) {
         return;
       }
@@ -79,12 +69,13 @@ export default function ChatPage() {
         }
         return [...current, data.message];
       });
-    };
 
-    return () => {
-      ws.close();
-    };
-  }, [id]);
+      fetch(`/api/conversations/${id}/read`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+      });
+    });
+  }, [subscribe, id]);
 
   function handleSend(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();

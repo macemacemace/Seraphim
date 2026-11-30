@@ -56,3 +56,12 @@ export type Conversation = {
   lastMessageAt: string;
   unread: boolean;
 };
+
+
+export type LiveEvent = {
+  type: string;
+  message: Message;
+}
+
+
+export type Subscribe = (listener: (event: LiveEvent) => void) => () => void
