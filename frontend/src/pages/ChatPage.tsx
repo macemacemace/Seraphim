@@ -110,7 +110,13 @@ export default function ChatPage() {
       })
       .then((data) => {
         if (data) {
-          setMessages([...messages, data]);
+          setMessages((current) => {
+            const alreadyThere = current.some((m) => m.id === data.id);
+            if (alreadyThere) {
+              return current;
+            }
+            return [...current, data];
+          });
           setText("");
         }
       });
