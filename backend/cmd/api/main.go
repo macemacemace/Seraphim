@@ -13,6 +13,7 @@ import (
 	"github.com/macemacemace/seraphim/backend/internal/auth"
 	"github.com/macemacemace/seraphim/backend/internal/listings"
 	"github.com/macemacemace/seraphim/backend/internal/messages"
+	"github.com/macemacemace/seraphim/backend/internal/realtime"
 	"github.com/macemacemace/seraphim/backend/internal/storage"
 
 	"github.com/macemacemace/seraphim/backend/internal/db"
@@ -82,10 +83,11 @@ func main() {
 	api.GET("/me", auth.RequireAuth([]byte(jwtSecret)), authHandler.Me)
 
 	listingsService := listings.NewService(queries, photos)
-
-	messagesService := messages.NewService(queries)
+	hub := realtime.NewHub()
+	messagesService := messages.NewService(queries, hub)
 	messagesHandler := messages.NewHandler(messagesService)
 
+	realtimeHandler := realtime.NewHandler(hub, []byte(jwtSecret))
 	listingsHandler := listings.NewHandler(listingsService)
 
 	api.POST("/listings", auth.RequireAuth([]byte(jwtSecret)), listingsHandler.Create)
@@ -109,6 +111,7 @@ func main() {
 	api.GET("/conversations", auth.RequireAuth([]byte(jwtSecret)), messagesHandler.Inbox)
 	api.GET("/conversations/:id", auth.RequireAuth([]byte(jwtSecret)), messagesHandler.Details)
 	api.POST("/conversations/:id/read", auth.RequireAuth([]byte(jwtSecret)), messagesHandler.MarkRead)
+	api.GET("/ws", realtimeHandler.Connect)
 	api.GET("/listings", listingsHandler.ListNearby)
 	api.GET("/health", func(c *gin.Context) {
 		ctx, cancel := context.WithTimeout(c.Request.Context(), 2*time.Second)

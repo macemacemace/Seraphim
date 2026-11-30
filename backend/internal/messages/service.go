@@ -34,10 +34,15 @@ type messageStore interface {
 
 type Service struct {
 	store messageStore
+	push  pusher
 }
 
-func NewService(store messageStore) *Service {
-	return &Service{store: store}
+func NewService(store messageStore, push pusher) *Service {
+	return &Service{store: store, push: push}
+}
+
+type pusher interface {
+	Send(userID uuid.UUID, payload any)
 }
 
 func (s *Service) Start(ctx context.Context, listingID, buyerID uuid.UUID) (db.Conversation, error) {
@@ -98,6 +103,20 @@ func (s *Service) Send(ctx context.Context, conversationID, senderID uuid.UUID, 
 	if err != nil {
 		return db.Message{}, fmt.Errorf("touch conversation: %w", err)
 	}
+
+	event := map[string]any{
+		"type": "message",
+		"message": messageResponse{
+			ID:             message.ID,
+			ConversationID: message.ConversationID,
+			SenderID:       message.SenderID,
+			Body:           message.Body,
+			CreatedAt:      message.CreatedAt,
+		},
+	}
+
+	s.push.Send(conversation.SellerID, event)
+	s.push.Send(conversation.BuyerID, event)
 
 	return message, nil
 }
