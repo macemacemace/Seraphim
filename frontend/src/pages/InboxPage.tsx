@@ -40,19 +40,37 @@ export default function InboxPage() {
       return;
     }
 
-    const ws = new WebSocket(
-      `ws://${window.location.host}/api/ws?token=${token}`,
-    );
-    socket.current = ws;
+    let ws: WebSocket;
+    let stopped = false;
+    let retryTimer: number | undefined;
 
-    ws.onmessage = (event) => {
-      const data: LiveEvent = JSON.parse(event.data);
-      listeners.current.forEach((listener) => listener(data));
+    function connect() {
+      ws = new WebSocket(`ws://${window.location.host}/api/ws?token=${token}`);
+      socket.current = ws;
 
-      setRefresh((n) => n + 1);
-    };
+      ws.onopen = () => {
+        setRefresh((n) => n + 1);
+      };
+
+      ws.onmessage = (event) => {
+        const data: LiveEvent = JSON.parse(event.data);
+        listeners.current.forEach((listener) => listener(data));
+        setRefresh((n) => n + 1);
+      };
+
+      ws.onclose = () => {
+        if (stopped) {
+          return;
+        }
+        retryTimer = window.setTimeout(connect, 2000);
+      };
+    }
+
+    connect();
 
     return () => {
+      stopped = true;
+      clearTimeout(retryTimer);
       ws.close();
     };
   }, []);
