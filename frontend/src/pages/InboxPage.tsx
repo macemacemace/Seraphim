@@ -11,6 +11,7 @@ export default function InboxPage() {
   const { id } = useParams();
   const [refresh, setRefresh] = useState(0);
   const listeners = useRef(new Set<(event: LiveEvent) => void>());
+  const socket = useRef<WebSocket | null>(null);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -42,6 +43,7 @@ export default function InboxPage() {
     const ws = new WebSocket(
       `ws://${window.location.host}/api/ws?token=${token}`,
     );
+    socket.current = ws;
 
     ws.onmessage = (event) => {
       const data: LiveEvent = JSON.parse(event.data);
@@ -70,6 +72,15 @@ export default function InboxPage() {
     };
   }
 
+  function sendTyping(conversationId: string) {
+    const ws = socket.current;
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(
+        JSON.stringify({ type: "typing", conversationId: conversationId }),
+      );
+    }
+  }
+
   let layoutClass = "messages-layout";
   if (id) {
     layoutClass = "messages-layout chat-open";
@@ -88,7 +99,7 @@ export default function InboxPage() {
       </aside>
 
       <section className="messages-chat">
-        <Outlet context={subscribe} />
+        <Outlet context={{ subscribe, sendTyping }} />
       </section>
     </main>
   );

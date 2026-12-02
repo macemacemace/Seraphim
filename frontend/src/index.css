@@ -850,3 +850,10 @@ img.listing-photo {
   font-size: 12px;
   color: var(--muted);
 }
+
+.typing-label {
+  margin: 4px 0;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--muted);
+}

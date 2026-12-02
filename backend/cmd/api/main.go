@@ -87,7 +87,7 @@ func main() {
 	messagesService := messages.NewService(queries, hub)
 	messagesHandler := messages.NewHandler(messagesService)
 
-	realtimeHandler := realtime.NewHandler(hub, []byte(jwtSecret))
+	realtimeHandler := realtime.NewHandler(hub, []byte(jwtSecret), queries)
 	listingsHandler := listings.NewHandler(listingsService)
 
 	api.POST("/listings", auth.RequireAuth([]byte(jwtSecret)), listingsHandler.Create)

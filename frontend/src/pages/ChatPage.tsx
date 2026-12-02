@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useNavigate, useParams, useOutletContext } from "react-router";
-import type { Message, ConversationDetails, Subscribe } from "../types";
+import type { Message, ConversationDetails, LiveContext } from "../types";
 import LoadingDots from "../components/LoadingDots";
 import { useCurrentUser } from "../useCurrentUser";
 import { Link } from "react-router";
@@ -13,7 +13,11 @@ export default function ChatPage() {
   const [loading, setLoading] = useState(true);
   const [text, setText] = useState("");
   const user = useCurrentUser();
-  const subscribe = useOutletContext<Subscribe>();
+  const [otherTyping, setOtherTyping] = useState(false);
+
+  const lastTypingSent = useRef(0);
+  const { subscribe, sendTyping } = useOutletContext<LiveContext>();
+  const typingTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -73,9 +77,23 @@ export default function ChatPage() {
         });
         return;
       }
+
+      if (data.type === "typing") {
+        if (data.conversationId !== id) {
+          return;
+        }
+        setOtherTyping(true);
+        clearTimeout(typingTimer.current);
+        typingTimer.current = window.setTimeout(() => {
+          setOtherTyping(false);
+        }, 3000);
+        return;
+      }
+
       if (data.type !== "message" || data.message.conversationId !== id) {
         return;
       }
+      setOtherTyping(false);
 
       setMessages((current) => {
         const alreadyThere = current.some((m) => m.id === data.message.id);
@@ -91,6 +109,15 @@ export default function ChatPage() {
       });
     });
   }, [subscribe, id]);
+  function handleTyping(value: string) {
+    setText(value);
+
+    const now = Date.now();
+    if (id && now - lastTypingSent.current > 2000) {
+      sendTyping(id);
+      lastTypingSent.current = now;
+    }
+  }
 
   function handleSend(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -208,6 +235,7 @@ export default function ChatPage() {
           );
         })}
       </div>
+      {otherTyping && <p className="typing-label">{otherName} is typing...</p>}
 
       <form className="chat-form" onSubmit={handleSend}>
         <input
@@ -215,7 +243,7 @@ export default function ChatPage() {
           placeholder="Write a message"
           aria-label="Message"
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => handleTyping(e.target.value)}
         />
         <button type="submit">Send</button>
       </form>

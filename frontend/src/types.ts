@@ -62,7 +62,11 @@ export type Conversation = {
 
 export type LiveEvent =
   | { type: "message"; message: Message }
-  | { type: "read"; conversationId: string; readerId: string; readAt: string };
-
+  | { type: "read"; conversationId: string; readerId: string; readAt: string }
+   | { type: "typing"; conversationId: string; userId: string };
 
 export type Subscribe = (listener: (event: LiveEvent) => void) => () => void
+export type LiveContext = {
+  subscribe: Subscribe;
+  sendTyping: (ConversationId: string) => void;
+}
