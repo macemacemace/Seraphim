@@ -58,6 +58,21 @@ export default function ChatPage() {
 
   useEffect(() => {
     return subscribe((data) => {
+      if (data.type === "read") {
+        if (data.conversationId !== id) {
+          return;
+        }
+        setDetails((current) => {
+          if (!current) {
+            return current;
+          }
+          if (data.readerId === current.buyerId) {
+            return { ...current, buyerLastReadAt: data.readAt };
+          }
+          return { ...current, sellerLastReadAt: data.readAt };
+        });
+        return;
+      }
       if (data.type !== "message" || data.message.conversationId !== id) {
         return;
       }
@@ -122,11 +137,28 @@ export default function ChatPage() {
   }
 
   let otherName = "";
+  let otherReadAt: string | null = null;
   if (details && user) {
     if (user.id === details.buyerId) {
       otherName = details.sellerName;
+      otherReadAt = details.sellerLastReadAt;
     } else {
       otherName = details.buyerName;
+      otherReadAt = details.buyerLastReadAt;
+    }
+  }
+
+  let lastMine: Message | null = null;
+  for (const message of messages) {
+    if (user && message.senderId === user.id) {
+      lastMine = message;
+    }
+  }
+
+  let seenId = "";
+  if (lastMine && otherReadAt) {
+    if (new Date(otherReadAt) >= new Date(lastMine.createdAt)) {
+      seenId = lastMine.id;
     }
   }
 
@@ -169,6 +201,9 @@ export default function ChatPage() {
             <div key={message.id} className={rowClass}>
               <span className="bubble-name">{senderName}</span>
               <p className={bubbleClass}>{message.body}</p>
+              {message.id === seenId && (
+                <span className="seen-label">Seen</span>
+              )}
             </div>
           );
         })}

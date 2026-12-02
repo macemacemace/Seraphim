@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"github.com/google/uuid"
@@ -189,6 +190,16 @@ func (s *Service) MarkRead(ctx context.Context, conversationID, userID uuid.UUID
 	if err != nil {
 		return fmt.Errorf("mark conversation read: %w", err)
 	}
+
+	event := map[string]any{
+		"type":           "read",
+		"conversationId": conversation.ID,
+		"readerId":       userID,
+		"readAt":         time.Now(),
+	}
+
+	s.push.Send(conversation.BuyerID, event)
+	s.push.Send(conversation.SellerID, event)
 
 	return nil
 }

@@ -36,13 +36,15 @@ type messageResponse struct {
 }
 
 type conversationDetailsResponse struct {
-	ID           uuid.UUID `json:"id"`
-	ListingID    uuid.UUID `json:"listingId"`
-	ListingTitle string    `json:"listingTitle"`
-	BuyerID      uuid.UUID `json:"buyerId"`
-	BuyerName    string    `json:"buyerName"`
-	SellerID     uuid.UUID `json:"sellerId"`
-	SellerName   string    `json:"sellerName"`
+	ID               uuid.UUID  `json:"id"`
+	ListingID        uuid.UUID  `json:"listingId"`
+	ListingTitle     string     `json:"listingTitle"`
+	BuyerID          uuid.UUID  `json:"buyerId"`
+	BuyerName        string     `json:"buyerName"`
+	SellerID         uuid.UUID  `json:"sellerId"`
+	SellerName       string     `json:"sellerName"`
+	BuyerLastReadAt  *time.Time `json:"buyerLastReadAt"`
+	SellerLastReadAt *time.Time `json:"sellerLastReadAt"`
 }
 type conversationResponse struct {
 	ID            uuid.UUID `json:"id"`
@@ -225,13 +227,15 @@ func (h *Handler) Details(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, conversationDetailsResponse{
-		ID:           details.ID,
-		ListingID:    details.ListingID,
-		ListingTitle: details.ListingTitle,
-		BuyerID:      details.BuyerID,
-		BuyerName:    details.BuyerName,
-		SellerID:     details.SellerID,
-		SellerName:   details.SellerName,
+		ID:               details.ID,
+		ListingID:        details.ListingID,
+		ListingTitle:     details.ListingTitle,
+		BuyerID:          details.BuyerID,
+		BuyerName:        details.BuyerName,
+		SellerID:         details.SellerID,
+		SellerName:       details.SellerName,
+		BuyerLastReadAt:  details.BuyerLastReadAt,
+		SellerLastReadAt: details.SellerLastReadAt,
 	})
 }
 

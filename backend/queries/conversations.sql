@@ -74,7 +74,9 @@ SELECT conversations.id,
     conversations.seller_id,
     listings.title AS listing_title,
     buyers.name AS buyer_name,
-    sellers.name AS seller_name
+    sellers.name AS seller_name,
+    conversations.buyer_last_read_at,
+    conversations.seller_last_read_at
 FROM conversations
     JOIN listings ON listings.id = conversations.listing_id
     JOIN users AS buyers ON buyers.id = conversations.buyer_id

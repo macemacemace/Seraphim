@@ -45,6 +45,8 @@ export type ConversationDetails = {
   buyerName: string;
   sellerId: string;
   sellerName: string;
+  buyerLastReadAt: string | null;
+  sellerLastReadAt: string | null;
 };
 
 export type Conversation = {
@@ -58,10 +60,9 @@ export type Conversation = {
 };
 
 
-export type LiveEvent = {
-  type: string;
-  message: Message;
-}
+export type LiveEvent =
+  | { type: "message"; message: Message }
+  | { type: "read"; conversationId: string; readerId: string; readAt: string };
 
 
 export type Subscribe = (listener: (event: LiveEvent) => void) => () => void
