@@ -857,3 +857,54 @@ img.listing-photo {
   font-style: italic;
   color: var(--muted);
 }
+
+.nav-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  margin: 0 -16px 16px;
+}
+
+.nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  
+  
+  padding: 10px 16px;
+}
+
+.nav-logo {
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-link {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.nav-link.active {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.nav-search {
+  flex: 1;
+  max-width: 480px;
+}
+
+.nav-search input {
+  width: 100%;
+}

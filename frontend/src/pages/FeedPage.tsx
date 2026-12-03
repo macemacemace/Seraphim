@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import type { Listing } from "../types";
 import ListingCard from "../components/ListingCard";
 import LoadingDots from "../components/LoadingDots";
-import { useCurrentUser } from "../useCurrentUser";
 
 export default function FeedPage() {
   const [listings, setListings] = useState<Listing[]>([]);
@@ -12,7 +11,6 @@ export default function FeedPage() {
 
   const q = searchParams.get("q") || "";
   const type = searchParams.get("type") || "";
-  const [text, setText] = useState(q);
 
   const [minPrice, setMinPrice] = useState(searchParams.get("minPrice") || "");
   const [maxPrice, setMaxPrice] = useState(searchParams.get("maxPrice") || "");
@@ -20,21 +18,6 @@ export default function FeedPage() {
   const query = searchParams.toString();
 
   const sort = searchParams.get("sort") || "";
-
-  function handleSearch(e: React.SubmitEvent<HTMLFormElement>) {
-    e.preventDefault();
-
-    const next = new URLSearchParams(searchParams);
-    const trimmer = text.trim();
-
-    if (trimmer === "") {
-      next.delete("q");
-    } else {
-      next.set("q", trimmer);
-    }
-
-    setSearchParams(next);
-  }
 
   useEffect(() => {
     function load(url: string) {
@@ -62,8 +45,6 @@ export default function FeedPage() {
       },
     );
   }, [query]);
-
-  const user = useCurrentUser();
 
   function changeType(value: string) {
     const next = new URLSearchParams(searchParams);
@@ -119,32 +100,6 @@ export default function FeedPage() {
     <main>
       <div className="feed-header">
         <h1>Listings</h1>
-        <form className="search-form" onSubmit={handleSearch}>
-          <input
-            type="search"
-            placeholder="Search listings"
-            aria-label="Search listings"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-          />
-        </form>
-        <div className="header-actions">
-          <Link to="/sell" className="sell-button">
-            Sell something
-          </Link>
-
-          {!user && (
-            <Link to="/login" className="login-link">
-              Login
-            </Link>
-          )}
-
-          {user && (
-            <Link to="/me" className="avatar" aria-label="My profile">
-              {user.name[0].toUpperCase()}
-            </Link>
-          )}
-        </div>
       </div>
       <div className="filters-sorts">
         <div className="filter-row">

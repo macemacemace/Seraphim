@@ -10,6 +10,7 @@ import ListingPage from "./pages/ListingPage.tsx";
 import ProfilePage from "./pages/ProfilePage.tsx";
 import ChatPage from "./pages/ChatPage.tsx";
 import InboxPage from "./pages/InboxPage.tsx";
+import Layout from "./components/Layout.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -17,12 +18,15 @@ createRoot(document.getElementById("root")!).render(
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
-        <Route path="/" element={<FeedPage />} />
-        <Route path="/sell" element={<SellPage />} />
-        <Route path="/listings/:id" element={<ListingPage />} />
-        <Route path="/me" element={<ProfilePage />} />
-        <Route path="/messages" element={<InboxPage />}>
-          <Route path=":id" element={<ChatPage />} />
+
+        <Route element={<Layout />}>
+          <Route path="/" element={<FeedPage />} />
+          <Route path="/sell" element={<SellPage />} />
+          <Route path="/listings/:id" element={<ListingPage />} />
+          <Route path="/me" element={<ProfilePage />} />
+          <Route path="/messages" element={<InboxPage />}>
+            <Route path=":id" element={<ChatPage />} />
+          </Route>
         </Route>
       </Routes>
     </BrowserRouter>
