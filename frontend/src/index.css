@@ -376,7 +376,7 @@ img.listing-photo {
 
 
 
-.search-form input {
+.nav-search input {
   width: 100%;
   padding: 10px 12px;
   font-size: 16px;
@@ -461,37 +461,17 @@ img.listing-photo {
   cursor: pointer;
 }
 
-.feed-header {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
 
-.search-form {
-  order: 3;
-  flex-basis: 100%;
-}
+
 
 @media (min-width: 768px) {
-  .search-form {
-    order: 0;
-    flex-basis: auto;
-    flex: 1;
-    margin: 0 16px;
-  }
+  
 
   .filters-sorts {
     justify-content: flex-start;
   }
 }
 
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
 
 .avatar {
   width: 50px;
@@ -872,6 +852,7 @@ img.listing-photo {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  flex-wrap: wrap;
   
   
   padding: 10px 16px;
@@ -901,10 +882,26 @@ img.listing-photo {
 }
 
 .nav-search {
-  flex: 1;
-  max-width: 480px;
+
+  width: 100%;
+  order: 3;
+  
 }
 
-.nav-search input {
-  width: 100%;
+@media (min-width: 768px) {
+  .nav-search {
+    order: 0;
+    width: auto;
+    flex: 1;
+    max-width: 480px;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

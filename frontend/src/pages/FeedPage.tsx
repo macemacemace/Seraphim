@@ -98,9 +98,8 @@ export default function FeedPage() {
 
   return (
     <main>
-      <div className="feed-header">
-        <h1>Listings</h1>
-      </div>
+      <h1 className="visually-hidden">Listings</h1>
+
       <div className="filters-sorts">
         <div className="filter-row">
           <button
