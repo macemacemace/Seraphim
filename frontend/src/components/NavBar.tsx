@@ -8,8 +8,13 @@ import {
 } from "react-router";
 
 import { useCurrentUser } from "../useCurrentUser";
+import MessageIcon from "./MessageIcon";
 
-export default function NavBar() {
+type NavBarProps = {
+  unreadCount: number;
+};
+
+export default function NavBar({ unreadCount }: NavBarProps) {
   const user = useCurrentUser();
 
   const navigate = useNavigate();
@@ -53,8 +58,15 @@ export default function NavBar() {
         </form>
 
         <div className="nav-links">
-          <NavLink to="/messages" className="nav-link">
-            Messages
+          <NavLink
+            to="/messages"
+            className="nav-link"
+            aria-label={`Messages, ${unreadCount} unread`}
+          >
+            <MessageIcon />
+            {unreadCount > 0 && (
+              <span className="nav-badge">{unreadCount}</span>
+            )}
           </NavLink>
 
           <Link to="/sell" className="sell-button">

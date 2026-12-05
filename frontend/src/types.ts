@@ -70,3 +70,7 @@ export type LiveContext = {
   subscribe: Subscribe;
   sendTyping: (ConversationId: string) => void;
 }
+
+export type LayoutContext = LiveContext & {
+  conversations: Conversation[] | null;
+};
