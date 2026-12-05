@@ -138,3 +138,36 @@ Entries up to 15 Nov 2026 were written on 15 Nov from those session notes, when 
 - To share the token check with the new package I renamed `parseAccessToken` to `ParseAccessToken`: in Go a capital first letter is what makes a function public.
 - My mistakes: curly braces instead of brackets around the imports, `Lock` instead of `Unlock` in the `defer` (that would freeze the server the first time anyone connects, a deadlock), and calling `Remove` from inside itself.
 - Next: the `/api/ws` route, then pushing new messages through the hub, then the React side.
+
+## 30 Nov: live messages
+
+- Added the `/api/ws` route. Sending a message now also pushes it through the hub to both people in the chat, so it shows up without a refresh.
+- The messages service doesn't know about WebSockets. It only gets a small `pusher` interface with one `Send` method, and `main.go` passes the hub in. That keeps the service testable with a fake.
+- Stuck on: my own message showed up twice, once from the send request and once from the socket. Fixed by checking the message id before adding it.
+- **Decision: one WebSocket per tab, shared by the inbox and the open chat,** instead of each page opening its own. The chat subscribes to events and unsubscribes when it closes.
+- My mistakes: I created a second hub in `main.go` instead of passing the same one (messages would have gone to a hub with nobody connected), and wrote a type where a value was needed (`push: pusher`).
+
+## 2 Dec: Seen, typing, reconnect
+
+- "Seen" under my last message once the other person has read it. Opening a chat sends a `read` event to both people, so it updates live.
+- Typing indicator: typing in the chat sends a small event over the socket, and the other person sees "is typing..." for 3 seconds. It's throttled to one event every 2 seconds, so 40 keystrokes send 1 event instead of 40.
+- **Decision: typing events are never saved in the database.** They only matter for a few seconds, so they go straight from one socket to the other.
+- The socket reconnects by itself 2 seconds after it drops (lost wifi, server restart), and then reloads the chat list to catch anything missed.
+- Stuck on: the reconnect needs to know if the socket closed by accident or because I left the page, otherwise it reconnects forever after leaving. Fixed with a `stopped` flag that the cleanup sets.
+- My mistakes: the typing block ended up nested inside the read block, and I kept old lines next to their replacements twice.
+
+## 3 Dec: nav bar
+
+- A nav bar on every page: logo, search, messages, sell, and the login button or my avatar. The search moved from the feed into the nav, and searching from another page goes back to the feed with the results.
+- A pathless `Layout` route wraps every page except login and register, so the nav is written once.
+- On phones the search box drops to its own row (flex `order` plus `flex-wrap`).
+- Removed CSS that no component used anymore after the move.
+
+## 5 Dec: message icon and unread badge
+
+- Drew a speech bubble icon with typing dots as my own SVG component. It uses `currentColor`, so it takes the link's color and will turn gold in dark mode without extra CSS. I looked at icon libraries like lucide-react (what most projects use), but chose to draw this one myself.
+- The "Listings" heading is visually hidden instead of deleted: sighted users see where they are from the nav, but screen readers still need the `<h1>`.
+- Unread badge on the message icon, live on every page.
+- **Decision: lifted the socket and the chat list up from the inbox page to `Layout`,** because `Layout` is the common parent of the nav and every page. The nav gets the unread count as a prop, the pages get the rest through the router's outlet context. I considered React Context, but `Layout` already sits in the right place, so it wasn't needed.
+- Typing events no longer reload the chat list, since the socket now runs on every page.
+- My mistakes: I wrote `{MessageIcon}` instead of `<MessageIcon />` (the function instead of calling it), and while adding the prop to the nav I wrote a second `NavBar` function instead of changing the first line of the existing one.
