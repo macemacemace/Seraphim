@@ -3,10 +3,12 @@ import { useSearchParams } from "react-router";
 import type { Listing } from "../types";
 import ListingCard from "../components/ListingCard";
 import LoadingDots from "../components/LoadingDots";
+import ErrorMessage from "../components/ErrorMessage";
 
 export default function FeedPage() {
   const [listings, setListings] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [searchParams, setSearchParams] = useSearchParams();
 
   const q = searchParams.get("q") || "";
@@ -24,12 +26,20 @@ export default function FeedPage() {
       fetch(url)
         .then((res) => {
           if (!res.ok) {
-            return [];
+            throw new Error("bad response");
           }
           return res.json();
         })
         .then((data: Listing[]) => {
           setListings(data);
+          setError("");
+          setLoading(false);
+        })
+        .catch(() => {
+          setListings([]);
+          setError(
+            "Couldn't load listings. Check your connection and try again",
+          );
           setLoading(false);
         });
     }
@@ -161,14 +171,14 @@ export default function FeedPage() {
         </button>
       </div>
       {loading && <LoadingDots message="Finding listings near you..." />}
-
-      {!loading && listings.length === 0 && q === "" && (
+      {error !== "" && <ErrorMessage message={error} />}
+      {!loading && error === "" && listings.length === 0 && q === "" && (
         <p className="feed-message">
           No listings nearby yet. Be the first to sell something!
         </p>
       )}
 
-      {!loading && listings.length === 0 && q !== "" && (
+      {!loading && error === "" && listings.length === 0 && q !== "" && (
         <p className="feed-message">No listings match "{q}"</p>
       )}
       <div className="feed-grid">

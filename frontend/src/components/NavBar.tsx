@@ -8,7 +8,7 @@ import {
 } from "react-router";
 
 import { useCurrentUser } from "../useCurrentUser";
-import MessageIcon from "./MessageIcon";
+import MessageIcon from "../icons/MessageIcon";
 
 type NavBarProps = {
   unreadCount: number;
@@ -43,8 +43,8 @@ export default function NavBar({ unreadCount }: NavBarProps) {
   return (
     <header className="nav-bar">
       <nav className="nav-inner" aria-label="Main">
-        <Link to="/" className="nav-logo">
-          Seraphim
+        <Link to="/" className="nav-logo" aria-label="Seraphim home">
+          <img src="/favicon.svg" alt="" height="52" />
         </Link>
 
         <form className="nav-search" onSubmit={handleSearch}>

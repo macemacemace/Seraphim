@@ -1,6 +1,8 @@
 import { Link } from "react-router";
 import type { Listing } from "../types";
 import { timeAgo } from "../timeAgo";
+import ServiceIcon from "../icons/ServiceIcon";
+import ItemIcon from "../icons/ItemIcon";
 
 type ListingCardProps = {
   listing: Listing;
@@ -19,8 +21,8 @@ export default function ListingCard({ listing }: ListingCardProps) {
         )}
         {!listing.coverUrl && (
           <div className="card-photo card-placeholder">
-            {listing.type === "ITEM" && "📦"}
-            {listing.type === "SERVICE" && "🛠️"}
+            {listing.type === "ITEM" && <ItemIcon />}
+            {listing.type === "SERVICE" && <ServiceIcon />}
           </div>
         )}
         <h2>{listing.title}</h2>

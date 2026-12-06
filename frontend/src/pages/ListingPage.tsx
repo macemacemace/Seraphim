@@ -4,6 +4,8 @@ import type { Listing, Photo } from "../types";
 import { Link } from "react-router";
 import { useCurrentUser } from "../useCurrentUser";
 import LoadingDots from "../components/LoadingDots";
+import ServiceIcon from "../icons/ServiceIcon";
+import ItemIcon from "../icons/ItemIcon";
 
 export default function ListingPage() {
   const { id } = useParams();
@@ -43,9 +45,11 @@ export default function ListingPage() {
       </main>
     );
   }
-  let icon = "📦";
+  let icon;
   if (listing.type === "SERVICE") {
-    icon = "🛠️";
+    icon = <ServiceIcon />;
+  } else {
+    icon = <ItemIcon />;
   }
 
   let photos: Photo[] = [];
