@@ -6,6 +6,7 @@ import { useCurrentUser } from "../useCurrentUser";
 import LoadingDots from "../components/LoadingDots";
 import ServiceIcon from "../icons/ServiceIcon";
 import ItemIcon from "../icons/ItemIcon";
+import ErrorMessage from "../components/ErrorMessage";
 
 export default function ListingPage() {
   const { id } = useParams();
@@ -14,13 +15,18 @@ export default function ListingPage() {
   const [selected, setSelected] = useState(0);
   const user = useCurrentUser();
   const navigate = useNavigate();
+  const [error, setError] = useState("");
+  const [actionError, setActionError] = useState("");
 
   useEffect(() => {
     fetch(`/api/listings/${id}`)
       .then((res) => {
-        if (res.status === 404) {
+        if (res.status === 404 || res.status === 400) {
           setNotFound(true);
           return null;
+        }
+        if (!res.ok) {
+          throw new Error("bad response");
         }
         return res.json();
       })
@@ -28,6 +34,11 @@ export default function ListingPage() {
         if (data) {
           setListing(data);
         }
+      })
+      .catch(() => {
+        setError(
+          "Couldn't load this listing. Check your connection and try again.",
+        );
       });
   }, [id]);
 
@@ -35,6 +46,14 @@ export default function ListingPage() {
     return (
       <main>
         <p>Listing not found</p>
+      </main>
+    );
+  }
+
+  if (error) {
+    return (
+      <main>
+        <ErrorMessage message={error} />
       </main>
     );
   }
@@ -96,11 +115,17 @@ export default function ListingPage() {
         Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
       body: JSON.stringify({ status: newStatus }),
-    }).then((res) => {
-      if (res.ok) {
-        setListing({ ...listing, status: newStatus });
-      }
-    });
+    })
+      .then((res) => {
+        if (res.ok) {
+          setListing({ ...listing, status: newStatus });
+        } else {
+          setActionError("Couldn't update the listing. Try again.");
+        }
+      })
+      .catch(() => {
+        setActionError("Couldn't update the listing. Try again.");
+      });
   }
 
   function handleDelete() {
@@ -117,11 +142,17 @@ export default function ListingPage() {
       headers: {
         Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
-    }).then((res) => {
-      if (res.ok) {
-        navigate("/");
-      }
-    });
+    })
+      .then((res) => {
+        if (res.ok) {
+          navigate("/");
+        } else {
+          setActionError("Couldn't delete the listing. Try again.");
+        }
+      })
+      .catch(() => {
+        setActionError("Couldn't delete the listing. Try again.");
+      });
   }
 
   function messageSeller() {
@@ -145,7 +176,7 @@ export default function ListingPage() {
     })
       .then((res) => {
         if (!res.ok) {
-          return null;
+          throw new Error("bad response");
         }
         return res.json();
       })
@@ -153,6 +184,9 @@ export default function ListingPage() {
         if (data) {
           navigate(`/messages/${data.id}`);
         }
+      })
+      .catch(() => {
+        setActionError("Couldn't start the conversation. Try again.");
       });
   }
 
@@ -222,13 +256,16 @@ export default function ListingPage() {
       )}
 
       {(!user || user.id !== listing.sellerId) && listing.status !== "SOLD" && (
-        <button
-          type="button"
-          className="message-button"
-          onClick={messageSeller}
-        >
-          Message seller
-        </button>
+        <>
+          <button
+            type="button"
+            className="message-button"
+            onClick={messageSeller}
+          >
+            Message seller
+          </button>
+          {actionError !== "" && <ErrorMessage message={actionError} />}
+        </>
       )}
 
       {listing.status === "SOLD" && <span className="sold-badge">Sold</span>}
@@ -245,8 +282,8 @@ export default function ListingPage() {
       </p>
 
       {user && user.id === listing.sellerId && (
-        <div className="seller-actions">
-          <>
+        <>
+          <div className="seller-actions">
             <button
               type="button"
               className="status-button"
@@ -261,8 +298,9 @@ export default function ListingPage() {
             >
               Delete listing
             </button>
-          </>
-        </div>
+          </div>
+          {actionError !== "" && <ErrorMessage message={actionError} />}
+        </>
       )}
     </main>
   );

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router";
+import ErrorMessage from "../components/ErrorMessage";
 
 export default function SellPage() {
   const [title, setTitle] = useState("");
@@ -38,54 +39,61 @@ export default function SellPage() {
 
     navigator.geolocation.getCurrentPosition(
       async (position) => {
-        const res = await fetch("/api/listings", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            type: type,
-            title: title,
-            description: description,
-            price: Number(price),
-            lat: position.coords.latitude,
-            lng: position.coords.longitude,
-          }),
-        });
-        const data = await res.json();
-        if (res.status === 401) {
-          localStorage.removeItem("token");
-          navigate("/login");
-          return;
-        }
-
-        if (!res.ok) {
-          setError(data.error);
-          setSubmitting(false);
-          return;
-        }
-
-        for (const photo of photos) {
-          const formData = new FormData();
-          formData.append("photo", photo);
-
-          const photoRes = await fetch(`/api/listings/${data.id}/photos`, {
+        try {
+          const res = await fetch("/api/listings", {
             method: "POST",
             headers: {
+              "Content-Type": "application/json",
               Authorization: `Bearer ${token}`,
             },
-            body: formData,
+            body: JSON.stringify({
+              type: type,
+              title: title,
+              description: description,
+              price: Number(price),
+              lat: position.coords.latitude,
+              lng: position.coords.longitude,
+            }),
           });
-          if (!photoRes.ok) {
-            const photoData = await photoRes.json();
-            setError(photoData.error);
+          const data = await res.json();
+          if (res.status === 401) {
+            localStorage.removeItem("token");
+            navigate("/login");
+            return;
+          }
+
+          if (!res.ok) {
+            setError(data.error);
             setSubmitting(false);
             return;
           }
-        }
 
-        navigate("/");
+          for (const photo of photos) {
+            const formData = new FormData();
+            formData.append("photo", photo);
+
+            const photoRes = await fetch(`/api/listings/${data.id}/photos`, {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+              body: formData,
+            });
+            if (!photoRes.ok) {
+              const photoData = await photoRes.json();
+              setError(photoData.error);
+              setSubmitting(false);
+              return;
+            }
+          }
+
+          navigate("/");
+        } catch {
+          setError(
+            "Couldn't post your listing. Check your connection and try again.",
+          );
+          setSubmitting(false);
+        }
       },
       () => {
         setError("We need your location to post a listing");
@@ -165,7 +173,7 @@ export default function SellPage() {
             }}
           />
         </label>
-
+        navigator
         {photos.length > 0 && (
           <ul className="photo-list">
             {photos.map((photo, index) => (
@@ -178,7 +186,11 @@ export default function SellPage() {
             ))}
           </ul>
         )}
-        {error && <p>{error}</p>}
+        {error && (
+          <p>
+            <ErrorMessage message={error} />
+          </p>
+        )}
         <button disabled={submitting}>{buttonText}</button>
       </form>
     </div>

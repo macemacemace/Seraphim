@@ -73,4 +73,5 @@ export type LiveContext = {
 
 export type LayoutContext = LiveContext & {
   conversations: Conversation[] | null;
+    conversationsError: string;
 };

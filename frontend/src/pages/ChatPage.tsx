@@ -3,6 +3,7 @@ import { useNavigate, useParams, useOutletContext } from "react-router";
 import type { Message, ConversationDetails, LiveContext } from "../types";
 import LoadingDots from "../components/LoadingDots";
 import { useCurrentUser } from "../useCurrentUser";
+import ErrorMessage from "../components/ErrorMessage";
 import { Link } from "react-router";
 
 export default function ChatPage() {
@@ -14,10 +15,12 @@ export default function ChatPage() {
   const [text, setText] = useState("");
   const user = useCurrentUser();
   const [otherTyping, setOtherTyping] = useState(false);
+  const [sendError, setSendError] = useState("");
 
   const lastTypingSent = useRef(0);
   const { subscribe, sendTyping } = useOutletContext<LiveContext>();
   const typingTimer = useRef<number | undefined>(undefined);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -31,12 +34,18 @@ export default function ChatPage() {
     })
       .then((res) => {
         if (!res.ok) {
-          return [];
+          throw new Error("bad response");
         }
         return res.json();
       })
       .then((data: Message[]) => {
         setMessages(data);
+        setLoading(false);
+      })
+      .catch(() => {
+        setError(
+          "Couldn't load this chat. Check your connection and try again.",
+        );
         setLoading(false);
       });
 
@@ -45,7 +54,7 @@ export default function ChatPage() {
     })
       .then((res) => {
         if (!res.ok) {
-          return null;
+          throw new Error("bad response");
         }
         return res.json();
       })
@@ -137,7 +146,7 @@ export default function ChatPage() {
     })
       .then((res) => {
         if (!res.ok) {
-          return null;
+          throw new Error("bad response");
         }
         return res.json();
       })
@@ -151,7 +160,11 @@ export default function ChatPage() {
             return [...current, data];
           });
           setText("");
+          setSendError("");
         }
+      })
+      .catch(() => {
+        setSendError("Message not sent. Try again.");
       });
   }
 
@@ -159,6 +172,13 @@ export default function ChatPage() {
     return (
       <main>
         <LoadingDots />
+      </main>
+    );
+  }
+  if (error !== "") {
+    return (
+      <main>
+        <ErrorMessage message={error} />
       </main>
     );
   }
@@ -236,7 +256,7 @@ export default function ChatPage() {
         })}
       </div>
       {otherTyping && <p className="typing-label">{otherName} is typing...</p>}
-
+      {sendError !== "" && <ErrorMessage message={sendError} />}
       <form className="chat-form" onSubmit={handleSend}>
         <input
           type="text"

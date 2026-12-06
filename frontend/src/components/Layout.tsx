@@ -1,7 +1,7 @@
-import { Outlet } from "react-router";
 import NavBar from "./NavBar";
 import { useEffect, useState, useRef } from "react";
 import type { Conversation, LiveEvent } from "../types";
+import { Outlet, useNavigate } from "react-router";
 
 export default function Layout() {
   const [conversations, setConversations] = useState<Conversation[] | null>(
@@ -10,6 +10,8 @@ export default function Layout() {
   const [refresh, setRefresh] = useState(0);
   const listeners = useRef(new Set<(event: LiveEvent) => void>());
   const socket = useRef<WebSocket | null>(null);
+  const [conversationsError, setConversationsError] = useState("");
+  const navigate = useNavigate();
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -20,15 +22,28 @@ export default function Layout() {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then((res) => {
+        if (res.status === 401) {
+          localStorage.removeItem("token");
+          navigate("/login");
+          return null;
+        }
         if (!res.ok) {
-          return [];
+          throw new Error("bad response");
         }
         return res.json();
       })
-      .then((data: Conversation[]) => {
-        setConversations(data);
+      .then((data) => {
+        if (data) {
+          setConversations(data);
+          setConversationsError("");
+        }
+      })
+      .catch(() => {
+        setConversationsError(
+          "Couldn't load your messages. Check your connection and try again.",
+        );
       });
-  }, [refresh]);
+  }, [refresh, navigate]);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -97,7 +112,9 @@ export default function Layout() {
   return (
     <>
       <NavBar unreadCount={unreadCount} />
-      <Outlet context={{ conversations, subscribe, sendTyping }} />
+      <Outlet
+        context={{ conversations, subscribe, sendTyping, conversationsError }}
+      />
     </>
   );
 }

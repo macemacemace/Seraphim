@@ -3,11 +3,14 @@ import { useNavigate } from "react-router";
 import type { Listing, User } from "../types";
 import ListingCard from "../components/ListingCard";
 import LoadingDots from "../components/LoadingDots";
+import ErrorMessage from "../components/ErrorMessage";
 
 export default function ProfilePage() {
   const [user, setUser] = useState<User | null>(null);
   const [listings, setListings] = useState<Listing[]>([]);
   const navigate = useNavigate();
+  const [error, setError] = useState("");
+  const [listingsError, setListingsError] = useState("");
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -20,9 +23,13 @@ export default function ProfilePage() {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then((res) => {
-        if (!res.ok) {
+        if (res.status === 401) {
+          localStorage.removeItem("token");
           navigate("/login");
           return null;
+        }
+        if (!res.ok) {
+          throw new Error("bad response");
         }
         return res.json();
       })
@@ -30,6 +37,11 @@ export default function ProfilePage() {
         if (data) {
           setUser(data);
         }
+      })
+      .catch(() => {
+        setError(
+          "Couldn't load your profile. Check your connection and try again.",
+        );
       });
 
     fetch("/api/me/listings", {
@@ -37,16 +49,26 @@ export default function ProfilePage() {
     })
       .then((res) => {
         if (!res.ok) {
-          return [];
+          throw new Error("bad response");
         }
         return res.json();
       })
-      .then((data: Listing[]) => setListings(data));
+      .then((data: Listing[]) => setListings(data))
+      .catch(() => {
+        setListingsError("Couldn't load your listings. Try again.");
+      });
   }, [navigate]);
 
   function handleLogout() {
     localStorage.removeItem("token");
     navigate("/");
+  }
+  if (error !== "") {
+    return (
+      <main>
+        <ErrorMessage message={error} />
+      </main>
+    );
   }
 
   if (user === null) {
@@ -73,7 +95,8 @@ export default function ProfilePage() {
 
       <h2 className="my-listings-title">My listings</h2>
 
-      {listings.length === 0 && (
+      {listingsError !== "" && <ErrorMessage message={listingsError} />}
+      {listings.length === 0 && listingsError === "" && (
         <p className="feed-message">You haven't posted anything yet.</p>
       )}
 

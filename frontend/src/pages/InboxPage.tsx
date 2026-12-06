@@ -3,12 +3,13 @@ import { useNavigate, Outlet, useParams, useOutletContext } from "react-router";
 import type { LayoutContext } from "../types";
 import LoadingDots from "../components/LoadingDots";
 import InboxList from "../components/InboxList";
+import ErrorMessage from "../components/ErrorMessage";
 
 export default function InboxPage() {
   const navigate = useNavigate();
   const { id } = useParams();
 
-  const { conversations, subscribe, sendTyping } =
+  const { conversations, subscribe, sendTyping, conversationsError } =
     useOutletContext<LayoutContext>();
 
   useEffect(() => {
@@ -16,7 +17,13 @@ export default function InboxPage() {
       navigate("/login");
     }
   }, [navigate]);
-
+  if (conversations === null && conversationsError !== "") {
+    return (
+      <main>
+        <ErrorMessage message={conversationsError} />
+      </main>
+    );
+  }
   if (conversations === null) {
     return (
       <main>
@@ -34,7 +41,11 @@ export default function InboxPage() {
       <aside className="messages-sidebar">
         <h1>Messages</h1>
 
-        {conversations.length === 0 && (
+        {conversationsError !== "" && (
+          <ErrorMessage message={conversationsError} />
+        )}
+
+        {conversations.length === 0 && conversationsError === "" && (
           <p className="feed-message">No messages yet.</p>
         )}
 
