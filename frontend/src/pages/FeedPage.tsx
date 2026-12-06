@@ -38,7 +38,7 @@ export default function FeedPage() {
         .catch(() => {
           setListings([]);
           setError(
-            "Couldn't load listings. Check your connection and try again",
+            "Couldn't load listings. Check your connection and try again.",
           );
           setLoading(false);
         });
