@@ -1,13 +1,18 @@
 package auth
 
 import (
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/hex"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
 )
 
-const accessTokenTTL = 24 * time.Hour
+const accessTokenTTL = 15 * time.Minute
+const refreshTokenTTL = 30 * 24 * time.Hour
 
 func newAccessToken(userID uuid.UUID, secret []byte) (string, error) {
 	now := time.Now()
@@ -35,4 +40,18 @@ func ParseAccessToken(tokenString string, secret []byte) (uuid.UUID,
 
 	return uuid.Parse(claims.Subject)
 
+}
+
+func newRefreshToken() (string, error) {
+	b := make([]byte, 32)
+
+	_, err := rand.Read(b)
+	if err != nil {
+		return "", err
+	}
+	return base64.RawURLEncoding.EncodeToString(b), nil
+}
+func hashToken(token string) string {
+	sum := sha256.Sum256([]byte(token))
+	return hex.EncodeToString(sum[:])
 }
