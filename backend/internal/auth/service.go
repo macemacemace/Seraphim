@@ -18,11 +18,12 @@ import (
 )
 
 var (
-	ErrInvalidEmail       = errors.New("invalid email")
-	ErrWeakPassword       = errors.New("password must be 8 to 72 characters")
-	ErrNameRequired       = errors.New("name is required")
-	ErrEmailTaken         = errors.New("email already registered")
-	ErrInvalidCredentials = errors.New("invalid email or password")
+	ErrInvalidEmail        = errors.New("invalid email")
+	ErrWeakPassword        = errors.New("password must be 8 to 72 characters")
+	ErrNameRequired        = errors.New("name is required")
+	ErrEmailTaken          = errors.New("email already registered")
+	ErrInvalidCredentials  = errors.New("invalid email or password")
+	ErrInvalidRefreshToken = errors.New("invalid or expired refresh token")
 )
 
 type userStore interface {
@@ -31,6 +32,7 @@ type userStore interface {
 	GetUserByID(ctx context.Context, id uuid.UUID) (db.User, error)
 	CreateRefreshToken(ctx context.Context, arg db.CreateRefreshTokenParams) error
 	DeleteRefreshToken(ctx context.Context, tokenHash string) error
+	GetRefreshToken(ctx context.Context, tokenHash string) (db.RefreshToken, error)
 }
 
 func NewService(store userStore, secret []byte) *Service {
@@ -141,4 +143,27 @@ func (s *Service) issueTokens(ctx context.Context, userID uuid.UUID) (Tokens, er
 	}
 
 	return Tokens{Access: access, Refresh: refresh}, nil
+}
+
+func (s *Service) Refresh(ctx context.Context, refreshToken string) (Tokens, error) {
+	hash := hashToken(refreshToken)
+
+	stored, err := s.store.GetRefreshToken(ctx, hash)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return Tokens{}, ErrInvalidRefreshToken
+		}
+		return Tokens{}, fmt.Errorf("get refresh token: %w", err)
+	}
+
+	err = s.store.DeleteRefreshToken(ctx, hash)
+	if err != nil {
+		return Tokens{}, fmt.Errorf("delete refresh token: %w", err)
+	}
+
+	if time.Now().After(stored.ExpiresAt) {
+		return Tokens{}, ErrInvalidRefreshToken
+	}
+
+	return s.issueTokens(ctx, stored.UserID)
 }

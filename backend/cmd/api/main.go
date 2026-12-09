@@ -79,6 +79,7 @@ func main() {
 	api.POST("/auth/register", authHandler.Register)
 
 	api.POST("/auth/login", authHandler.Login)
+	api.POST("/auth/refresh", authHandler.Refresh)
 
 	api.GET("/me", auth.RequireAuth([]byte(jwtSecret)), authHandler.Me)
 
