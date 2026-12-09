@@ -64,7 +64,8 @@ type loginRequest struct {
 }
 
 type loginResponse struct {
-	Token string `json:"token"`
+	Token        string `json:"token"`
+	RefreshToken string `json:"refreshToken"`
 }
 
 func (h *Handler) Login(c *gin.Context) {
@@ -75,7 +76,7 @@ func (h *Handler) Login(c *gin.Context) {
 		return
 	}
 
-	token, err := h.service.Login(c.Request.Context(), req.Email, req.Password)
+	tokens, err := h.service.Login(c.Request.Context(), req.Email, req.Password)
 
 	if err != nil {
 		if errors.Is(err, ErrInvalidCredentials) {
@@ -88,7 +89,7 @@ func (h *Handler) Login(c *gin.Context) {
 		return
 
 	}
-	c.JSON(http.StatusOK, loginResponse{Token: token})
+	c.JSON(http.StatusOK, loginResponse{Token: tokens.Access, RefreshToken: tokens.Refresh})
 
 }
 

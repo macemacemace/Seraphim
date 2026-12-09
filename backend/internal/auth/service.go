@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/google/uuid"
 
@@ -28,6 +29,8 @@ type userStore interface {
 	CreateUser(ctx context.Context, arg db.CreateUserParams) (db.User, error)
 	GetUserByEmail(ctx context.Context, email string) (db.User, error)
 	GetUserByID(ctx context.Context, id uuid.UUID) (db.User, error)
+	CreateRefreshToken(ctx context.Context, arg db.CreateRefreshTokenParams) error
+	DeleteRefreshToken(ctx context.Context, tokenHash string) error
 }
 
 func NewService(store userStore, secret []byte) *Service {
@@ -76,7 +79,7 @@ func (s *Service) Register(ctx context.Context, email, password, name string) (d
 
 }
 
-func (s *Service) Login(ctx context.Context, email, password string) (string, error) {
+func (s *Service) Login(ctx context.Context, email, password string) (Tokens, error) {
 	email = strings.TrimSpace(email)
 	email = strings.ToLower(email)
 
@@ -84,18 +87,18 @@ func (s *Service) Login(ctx context.Context, email, password string) (string, er
 
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return "", ErrInvalidCredentials
+			return Tokens{}, ErrInvalidCredentials
 		}
 
-		return "", fmt.Errorf("get user: %w", err)
+		return Tokens{}, fmt.Errorf("get user: %w", err)
 
 	}
 	err = bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(password))
 	if err != nil {
-		return "", ErrInvalidCredentials
+		return Tokens{}, ErrInvalidCredentials
 	}
 
-	return newAccessToken(user.ID, s.secret)
+	return s.issueTokens(ctx, user.ID)
 }
 
 func (s *Service) GetUser(ctx context.Context, id uuid.UUID) (db.User, error) {
@@ -109,4 +112,33 @@ func (s *Service) GetUser(ctx context.Context, id uuid.UUID) (db.User, error) {
 type Service struct {
 	store  userStore
 	secret []byte
+}
+
+type Tokens struct {
+	Access  string
+	Refresh string
+}
+
+func (s *Service) issueTokens(ctx context.Context, userID uuid.UUID) (Tokens, error) {
+	access, err := newAccessToken(userID, s.secret)
+	if err != nil {
+		return Tokens{}, fmt.Errorf("access token: %w", err)
+	}
+
+	refresh, err := newRefreshToken()
+	if err != nil {
+		return Tokens{}, fmt.Errorf("refresh token: %w", err)
+	}
+
+	err = s.store.CreateRefreshToken(ctx, db.CreateRefreshTokenParams{
+		UserID:    userID,
+		TokenHash: hashToken(refresh),
+		ExpiresAt: time.Now().Add(refreshTokenTTL),
+	})
+
+	if err != nil {
+		return Tokens{}, fmt.Errorf("save refresh token: %w", err)
+	}
+
+	return Tokens{Access: access, Refresh: refresh}, nil
 }
