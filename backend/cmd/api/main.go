@@ -5,6 +5,8 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -125,6 +127,32 @@ func main() {
 			return
 		}
 		c.JSON(http.StatusOK, gin.H{"status": "ok", "database": "up"})
+	})
+
+	staticDir := os.Getenv("STATIC_DIR")
+	if staticDir != "" {
+		files := http.FileServer(http.Dir(staticDir))
+
+		router.NoRoute(func(c *gin.Context) {
+			if strings.HasPrefix(c.Request.URL.Path, "/api/") {
+				c.JSON(http.StatusNotFound, gin.H{"error": "not found"})
+				return
+
+			}
+
+			path := filepath.Join(staticDir, filepath.Clean(c.Request.URL.Path))
+			_, err := os.Stat(path)
+			if err != nil {
+				c.File(filepath.Join(staticDir, "index.html"))
+				return
+			}
+
+			files.ServeHTTP(c.Writer, c.Request)
+		})
+	}
+
+	api.GET("/ping", func(c *gin.Context) {
+		c.String(http.StatusOK, "ok")
 	})
 
 	log.Printf("listening on :%s", port)

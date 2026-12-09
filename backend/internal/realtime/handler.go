@@ -3,6 +3,7 @@ package realtime
 import (
 	"context"
 	"net/http"
+	"os"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -13,7 +14,11 @@ import (
 
 var upgrader = websocket.Upgrader{
 	CheckOrigin: func(r *http.Request) bool {
-		return true
+		allowed := os.Getenv("ALLOWED_ORIGIN")
+		if allowed == "" {
+			return true
+		}
+		return r.Header.Get("Origin") == allowed
 	},
 }
 

@@ -57,8 +57,12 @@ export default function Layout() {
 
     function connect() {
       const currentToken = localStorage.getItem("token");
+      let protocol = "ws";
+      if (window.location.protocol === "https:") {
+        protocol = "wss";
+      }
       ws = new WebSocket(
-        `ws://${window.location.host}/api/ws?token=${currentToken}`,
+        `${protocol}://${window.location.host}/api/ws?token=${currentToken}`,
       );
       socket.current = ws;
 
