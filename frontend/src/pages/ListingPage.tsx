@@ -7,6 +7,7 @@ import LoadingDots from "../components/LoadingDots";
 import ServiceIcon from "../icons/ServiceIcon";
 import ItemIcon from "../icons/ItemIcon";
 import ErrorMessage from "../components/ErrorMessage";
+import { authFetch } from "../authFetch";
 
 export default function ListingPage() {
   const { id } = useParams();
@@ -19,7 +20,7 @@ export default function ListingPage() {
   const [actionError, setActionError] = useState("");
 
   useEffect(() => {
-    fetch(`/api/listings/${id}`)
+    authFetch(`/api/listings/${id}`)
       .then((res) => {
         if (res.status === 404 || res.status === 400) {
           setNotFound(true);
@@ -108,12 +109,9 @@ export default function ListingPage() {
       newStatus = "ACTIVE";
     }
 
-    fetch(`/api/listings/${listing.id}/status`, {
+    authFetch(`/api/listings/${listing.id}/status`, {
       method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${localStorage.getItem("token")}`,
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status: newStatus }),
     })
       .then((res) => {
@@ -137,12 +135,7 @@ export default function ListingPage() {
     if (!sure) {
       return;
     }
-    fetch(`/api/listings/${listing.id}`, {
-      method: "DELETE",
-      headers: {
-        Authorization: `Bearer ${localStorage.getItem("token")}`,
-      },
-    })
+    authFetch(`/api/listings/${listing.id}`, { method: "DELETE" })
       .then((res) => {
         if (res.ok) {
           navigate("/");
@@ -166,12 +159,9 @@ export default function ListingPage() {
       return;
     }
 
-    fetch("/api/conversations", {
+    authFetch("/api/conversations", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ listingId: listing.id }),
     })
       .then((res) => {

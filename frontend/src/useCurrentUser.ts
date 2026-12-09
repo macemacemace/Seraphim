@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { User } from "./types";
+import { authFetch } from "./authFetch";
 
 export function useCurrentUser() {
   const [user, setUser] = useState<User | null>(null);
@@ -10,9 +11,7 @@ export function useCurrentUser() {
       return;
     }
 
-    fetch("/api/me", {
-      headers: { Authorization: `Bearer ${token}` },
-    })
+    authFetch("/api/me")
       .then((res) => {
         if (!res.ok) {
           return null;

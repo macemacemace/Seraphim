@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router";
 import ErrorMessage from "../components/ErrorMessage";
+import { authFetch } from "../authFetch";
 
 export default function SellPage() {
   const [title, setTitle] = useState("");
@@ -40,12 +41,9 @@ export default function SellPage() {
     navigator.geolocation.getCurrentPosition(
       async (position) => {
         try {
-          const res = await fetch("/api/listings", {
+          const res = await authFetch("/api/listings", {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               type: type,
               title: title,
@@ -72,13 +70,13 @@ export default function SellPage() {
             const formData = new FormData();
             formData.append("photo", photo);
 
-            const photoRes = await fetch(`/api/listings/${data.id}/photos`, {
-              method: "POST",
-              headers: {
-                Authorization: `Bearer ${token}`,
+            const photoRes = await authFetch(
+              `/api/listings/${data.id}/photos`,
+              {
+                method: "POST",
+                body: formData,
               },
-              body: formData,
-            });
+            );
             if (!photoRes.ok) {
               const photoData = await photoRes.json();
               setError(photoData.error);

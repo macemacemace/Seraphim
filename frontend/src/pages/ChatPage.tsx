@@ -5,6 +5,7 @@ import LoadingDots from "../components/LoadingDots";
 import { useCurrentUser } from "../useCurrentUser";
 import ErrorMessage from "../components/ErrorMessage";
 import { Link } from "react-router";
+import { authFetch } from "../authFetch";
 
 export default function ChatPage() {
   const { id } = useParams();
@@ -29,9 +30,7 @@ export default function ChatPage() {
       return;
     }
 
-    fetch(`/api/conversations/${id}/messages`, {
-      headers: { Authorization: `Bearer ${token}` },
-    })
+    authFetch(`/api/conversations/${id}/messages`)
       .then((res) => {
         if (!res.ok) {
           throw new Error("bad response");
@@ -49,9 +48,7 @@ export default function ChatPage() {
         setLoading(false);
       });
 
-    fetch(`/api/conversations/${id}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    })
+    authFetch(`/api/conversations/${id}`)
       .then((res) => {
         if (!res.ok) {
           throw new Error("bad response");
@@ -63,10 +60,7 @@ export default function ChatPage() {
           setDetails(data);
         }
       });
-    fetch(`/api/conversations/${id}/read`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    authFetch(`/api/conversations/${id}/read`, { method: "POST" });
   }, [id, navigate]);
 
   useEffect(() => {
@@ -112,10 +106,7 @@ export default function ChatPage() {
         return [...current, data.message];
       });
 
-      fetch(`/api/conversations/${id}/read`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-      });
+      authFetch(`/api/conversations/${id}/read`, { method: "POST" });
     });
   }, [subscribe, id]);
   function handleTyping(value: string) {
@@ -136,12 +127,9 @@ export default function ChatPage() {
       return;
     }
 
-    fetch(`/api/conversations/${id}/messages`, {
+    authFetch(`/api/conversations/${id}/messages`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${localStorage.getItem("token")}`,
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ body: body }),
     })
       .then((res) => {

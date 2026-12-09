@@ -4,6 +4,7 @@ import type { Listing } from "../types";
 import ListingCard from "../components/ListingCard";
 import LoadingDots from "../components/LoadingDots";
 import ErrorMessage from "../components/ErrorMessage";
+import { authFetch } from "../authFetch";
 
 export default function FeedPage() {
   const [listings, setListings] = useState<Listing[]>([]);
@@ -23,7 +24,7 @@ export default function FeedPage() {
 
   useEffect(() => {
     function load(url: string) {
-      fetch(url)
+      authFetch(url)
         .then((res) => {
           if (!res.ok) {
             throw new Error("bad response");

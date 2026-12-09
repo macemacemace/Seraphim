@@ -4,6 +4,7 @@ import type { Listing, User } from "../types";
 import ListingCard from "../components/ListingCard";
 import LoadingDots from "../components/LoadingDots";
 import ErrorMessage from "../components/ErrorMessage";
+import { authFetch } from "../authFetch";
 
 export default function ProfilePage() {
   const [user, setUser] = useState<User | null>(null);
@@ -19,9 +20,7 @@ export default function ProfilePage() {
       return;
     }
 
-    fetch("/api/me", {
-      headers: { Authorization: `Bearer ${token}` },
-    })
+    authFetch("/api/me")
       .then((res) => {
         if (res.status === 401) {
           localStorage.removeItem("token");
@@ -44,9 +43,7 @@ export default function ProfilePage() {
         );
       });
 
-    fetch("/api/me/listings", {
-      headers: { Authorization: `Bearer ${token}` },
-    })
+    authFetch("/api/me/listings")
       .then((res) => {
         if (!res.ok) {
           throw new Error("bad response");

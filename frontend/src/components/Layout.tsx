@@ -2,6 +2,7 @@ import NavBar from "./NavBar";
 import { useEffect, useState, useRef } from "react";
 import type { Conversation, LiveEvent } from "../types";
 import { Outlet, useNavigate } from "react-router";
+import { authFetch } from "../authFetch";
 
 export default function Layout() {
   const [conversations, setConversations] = useState<Conversation[] | null>(
@@ -18,9 +19,7 @@ export default function Layout() {
     if (!token) {
       return;
     }
-    fetch("/api/conversations", {
-      headers: { Authorization: `Bearer ${token}` },
-    })
+    authFetch("/api/conversations")
       .then((res) => {
         if (res.status === 401) {
           localStorage.removeItem("token");
@@ -56,7 +55,10 @@ export default function Layout() {
     let retryTimer: number | undefined;
 
     function connect() {
-      ws = new WebSocket(`ws://${window.location.host}/api/ws?token=${token}`);
+      const currentToken = localStorage.getItem("token");
+      ws = new WebSocket(
+        `ws://${window.location.host}/api/ws?token=${currentToken}`,
+      );
       socket.current = ws;
 
       ws.onopen = () => {
