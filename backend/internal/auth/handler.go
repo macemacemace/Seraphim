@@ -139,3 +139,20 @@ func (h *Handler) Refresh(c *gin.Context) {
 
 	c.JSON(http.StatusOK, loginResponse{Token: tokens.Access, RefreshToken: tokens.Refresh})
 }
+
+func (h *Handler) Logout(c *gin.Context) {
+	var req refreshRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request"})
+		return
+	}
+
+	err := h.service.Logout(c.Request.Context(), req.RefreshToken)
+	if err != nil {
+		log.Printf("logout: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "something went wrong"})
+		return
+	}
+
+	c.Status(http.StatusNoContent)
+}

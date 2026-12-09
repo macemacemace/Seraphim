@@ -167,3 +167,11 @@ func (s *Service) Refresh(ctx context.Context, refreshToken string) (Tokens, err
 
 	return s.issueTokens(ctx, stored.UserID)
 }
+
+func (s *Service) Logout(ctx context.Context, refreshToken string) error {
+	err := s.store.DeleteRefreshToken(ctx, hashToken(refreshToken))
+	if err != nil {
+		return fmt.Errorf("delete refresh token: %w", err)
+	}
+	return nil
+}

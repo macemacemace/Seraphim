@@ -24,6 +24,7 @@ export default function ProfilePage() {
       .then((res) => {
         if (res.status === 401) {
           localStorage.removeItem("token");
+          localStorage.removeItem("refreshToken");
           navigate("/login");
           return null;
         }
@@ -57,8 +58,18 @@ export default function ProfilePage() {
   }, [navigate]);
 
   function handleLogout() {
+    const refreshToken = localStorage.getItem("refreshToken");
+    if (refreshToken) {
+      fetch("/api/auth/logout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refreshToken: refreshToken }),
+      });
+    }
+
     localStorage.removeItem("token");
-    navigate("/");
+    localStorage.removeItem("refreshToken");
+    window.location.href = "/";
   }
   if (error !== "") {
     return (

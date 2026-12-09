@@ -81,6 +81,8 @@ func main() {
 	api.POST("/auth/login", authHandler.Login)
 	api.POST("/auth/refresh", authHandler.Refresh)
 
+	api.POST("/auth/logout", authHandler.Logout)
+
 	api.GET("/me", auth.RequireAuth([]byte(jwtSecret)), authHandler.Me)
 
 	listingsService := listings.NewService(queries, photos)

@@ -23,6 +23,7 @@ export default function Layout() {
       .then((res) => {
         if (res.status === 401) {
           localStorage.removeItem("token");
+          localStorage.removeItem("refreshToken");
           navigate("/login");
           return null;
         }
