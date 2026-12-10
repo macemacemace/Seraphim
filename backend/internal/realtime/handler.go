@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"os"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -18,7 +19,13 @@ var upgrader = websocket.Upgrader{
 		if allowed == "" {
 			return true
 		}
-		return r.Header.Get("Origin") == allowed
+		origin := r.Header.Get("Origin")
+		for _, o := range strings.Split(allowed, "/") {
+			if strings.TrimSpace(o) == origin {
+				return true
+			}
+		}
+		return false
 	},
 }
 
