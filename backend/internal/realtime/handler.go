@@ -20,7 +20,7 @@ var upgrader = websocket.Upgrader{
 			return true
 		}
 		origin := r.Header.Get("Origin")
-		for _, o := range strings.Split(allowed, "/") {
+		for _, o := range strings.Split(allowed, ",") {
 			if strings.TrimSpace(o) == origin {
 				return true
 			}
