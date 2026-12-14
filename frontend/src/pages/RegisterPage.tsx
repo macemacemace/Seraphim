@@ -53,6 +53,10 @@ export default function RegisterPage() {
         />
         <div>{error && <p>{error}</p>}</div>
         <button type="submit">Sign up</button>
+        <p className="consent">
+          By creating an account you agree to the <Link to="/terms">Terms</Link>{" "}
+          and the <Link to="/privacy">Privacy Policy.</Link>
+        </p>
         <p>
           Already have an account? <Link to="/login">Log in</Link>
         </p>

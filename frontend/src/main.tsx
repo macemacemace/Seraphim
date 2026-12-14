@@ -11,6 +11,9 @@ import ProfilePage from "./pages/ProfilePage.tsx";
 import ChatPage from "./pages/ChatPage.tsx";
 import InboxPage from "./pages/InboxPage.tsx";
 import Layout from "./components/Layout.tsx";
+import AboutPage from "./pages/AboutPage.tsx";
+import TermsPage from "./pages/TermsPage.tsx";
+import PrivacyPage from "./pages/PrivacyPage.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -27,6 +30,9 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/messages" element={<InboxPage />}>
             <Route path=":id" element={<ChatPage />} />
           </Route>
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/terms" element={<TermsPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
         </Route>
       </Routes>
     </BrowserRouter>

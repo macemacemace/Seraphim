@@ -3,6 +3,7 @@ import { useEffect, useState, useRef } from "react";
 import type { Conversation, LiveEvent } from "../types";
 import { Outlet, useNavigate } from "react-router";
 import { authFetch } from "../authFetch";
+import Footer from "./Footer";
 
 export default function Layout() {
   const [conversations, setConversations] = useState<Conversation[] | null>(
@@ -117,11 +118,14 @@ export default function Layout() {
   }
 
   return (
-    <>
+    <div className="app-shell">
       <NavBar unreadCount={unreadCount} />
-      <Outlet
-        context={{ conversations, subscribe, sendTyping, conversationsError }}
-      />
-    </>
+      <div className="app-content">
+        <Outlet
+          context={{ conversations, subscribe, sendTyping, conversationsError }}
+        />
+      </div>
+      <Footer />
+    </div>
   );
 }

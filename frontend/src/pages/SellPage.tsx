@@ -172,7 +172,7 @@ export default function SellPage() {
             }}
           />
         </label>
-        navigator
+
         {photos.length > 0 && (
           <ul className="photo-list">
             {photos.map((photo, index) => (
