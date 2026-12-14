@@ -18,13 +18,13 @@ A marketplace for students of every faculty and university. Sell the books, note
 
 ## Tech stack
 
-| Part | Tech |
-|---|---|
-| Frontend | React, TypeScript, Vite, React Router |
-| Backend | Go, Gin, gorilla/websocket |
+| Part     | Tech                                            |
+| -------- | ----------------------------------------------- |
+| Frontend | React, TypeScript, Vite, React Router           |
+| Backend  | Go, Gin, gorilla/websocket                      |
 | Database | PostgreSQL with PostGIS, sqlc, goose migrations |
-| Photos | Cloudinary |
-| Hosting | Render (Docker), Neon (database) |
+| Photos   | Cloudinary                                      |
+| Hosting  | Render (Docker), Neon (database)                |
 
 ## Architecture
 
@@ -34,35 +34,10 @@ A marketplace for students of every faculty and university. Sell the books, note
 - **Location:** listings are stored as PostGIS points, rounded to about 1 km, and the feed uses `ST_DWithin` for the 50 km radius.
 - **Live updates:** a hub keeps every user's open WebSocket connections (one user can be on a laptop and a phone). Sending a message saves it and pushes it to both people in the chat.
 
-## Running locally
-
-You need Docker, Go and Node.js.
-
-1. Copy `.env.example` to `.env` (database user and password) and `backend/.env.example` to `backend/.env` (database URL, JWT secret, Cloudinary keys).
-2. Install the dependencies:
-   ```bash
-   npm install
-   npm install --prefix frontend
-   go install github.com/air-verse/air@latest
-   go install github.com/pressly/goose/v3/cmd/goose@latest
-   ```
-3. Start the database and run the migrations from `backend/`:
-   ```bash
-   docker compose up -d
-   cd backend
-   goose postgres "<your DATABASE_URL>" -dir migrations up
-   ```
-4. Start the API and the frontend together from the root:
-   ```bash
-   npm run dev
-   ```
-
-The app runs at `http://localhost:5173` and the API at `http://localhost:8081`.
-
 ## Development log
 
 How the project was built, the decisions along the way and the mistakes, in [DEVLOG.md](DEVLOG.md).
 
 ## Use of AI
 
-I wrote the application code myself, with Claude (Claude Code) as a tutor: it explained concepts, reviewed and tested my code, and pointed out mistakes. Some parts were written by Claude on my request, such as the text of the About, Terms and Privacy pages, turning my logo drawing into an SVG, the Saved icon, the banner and a few fixes. The DEVLOG lists where AI helped and where it got things wrong.
+I wrote the application code myself, with Claude (Claude Code) as a tutor: it explained concepts, reviewed and tested my code, and pointed out mistakes. Some parts were written by Claude on my request, such as the text of the Legal, About, Terms and Privacy pages, turning logos/icons drawings into SVGs. The DEVLOG lists where AI helped and where it got things wrong.
