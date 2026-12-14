@@ -171,3 +171,45 @@ Entries up to 15 Nov 2026 were written on 15 Nov from those session notes, when 
 - **Decision: lifted the socket and the chat list up from the inbox page to `Layout`,** because `Layout` is the common parent of the nav and every page. The nav gets the unread count as a prop, the pages get the rest through the router's outlet context. I considered React Context, but `Layout` already sits in the right place, so it wasn't needed.
 - Typing events no longer reload the chat list, since the socket now runs on every page.
 - My mistakes: I wrote `{MessageIcon}` instead of `<MessageIcon />` (the function instead of calling it), and while adding the prop to the nav I wrote a second `NavBar` function instead of changing the first line of the existing one.
+
+## 6 Dec: error states, own icons, logo
+
+- Every fetch now has an error state: if a request fails, the page shows a red error box (one reusable `ErrorMessage` component with `role="alert"`) instead of staying empty or loading forever. That covers the feed, the listing page, my profile, the inbox, the chat and the sell form. The guidelines require loading, empty and error states for every async call.
+- The pattern: check the special cases first (404 shows "Listing not found", 401 logs me out), then `!res.ok` throws, and `.catch` sets the error. When sending a chat message fails, the text stays in the box so it isn't lost.
+- **Decision: my own SVG icons instead of emojis or an icon library.** Made a folder of small icon components (alert, item, service, message). Emojis look different on every phone and don't feel finished.
+- Turned my logo into an SVG and used it in the nav and as the browser tab icon.
+- Stuck on: a fetch that fails because of the network never reaches `.then`, it goes straight to `.catch`. A server error (500) does reach `.then`, so both paths need handling.
+- My mistakes: the `!res.ok` check nested inside the 404 block, an old `.then` kept next to the new one, a `catch` placed inside an `if`, and twice I asked for a check before saving the file.
+- AI helped: Claude untangled one broken edit in the delete handler on my request (a duplicated `.then` and an extra brace).
+
+## 8 - 9 Dec: refresh tokens
+
+- Until now a login gave one token that lived 24 hours, and then you were suddenly logged out, possibly in the middle of the demo.
+- Now login returns two tokens: a short access token (15 minutes) sent with every request, and a long refresh token (30 days) that is only used to get a new access token from `POST /api/auth/refresh`.
+- The refresh token is 32 random bytes. The database stores only its SHA-256 hash, like a password, so a leaked database doesn't leak working tokens.
+- **Rotation:** every refresh deletes the used token and issues a new pair, so a stolen refresh token works at most once. An expired one gets a 401 and its row is deleted.
+- Frontend: one `authFetch` helper replaces the plain `fetch` for every request that needs login. It adds the token, and on a 401 it refreshes once and retries the request. If the refresh fails too, both tokens are removed and the page sends me to login.
+- Stuck on: the chat page fires three requests at once. With an expired token all three got a 401 and each tried to refresh with the same refresh token, but rotation makes the second and third fail. Fixed by sharing one refresh promise: the first 401 starts the refresh and the others wait for the same one.
+- The WebSocket now reads the token fresh on every reconnect, so after a refresh it doesn't keep retrying with the expired one.
+- Logout now calls `POST /api/auth/logout`, which deletes the refresh token on the server, and then reloads the page so the open socket and all old state are gone.
+- **Decision: tokens stay in localStorage for now.** An httpOnly cookie is safer against XSS (scripts can't read it), but it needs CSRF protection and gets complicated when frontend and backend live on different domains. React escapes everything I render, so the XSS risk is low. Moving the refresh token into an httpOnly cookie is on the list for after the deadline.
+- My mistakes: I saved the token under `"refresh"` but read `"refreshToken"`, and wrote `data.refreshTokens` with an extra s. Neither gives an error, they would just log you out after 15 minutes. One rule: the same name everywhere (Go json tag, JSON key, localStorage key). Also `404` where I meant `401`, and a hand-typed block with a `;` after the function signature that pushed half the function outside it.
+- AI helped: on my request Claude finished the `authFetch` file, removed the leftover `Authorization` headers from all pages, and changed the socket to read the token fresh. Claude tested it by breaking the token on purpose: the page loaded with exactly one refresh call.
+
+## 9 - 10 Dec: deploy
+
+- **Decision: one Render web service for everything.** Go serves the built React app as well as the API, so there is one URL, no CORS, and `/api` and the WebSocket keep the same paths as in development. I rejected Vercel for the frontend: it can't run a long-lived Go server with WebSockets, so the API would live elsewhere anyway, and Vercel's proxy doesn't forward WebSockets.
+- **Decision: Neon for the database** (free Postgres with PostGIS) instead of Render's free Postgres, which expires after a while.
+- SPA fallback: Go sends a real file if it exists (JavaScript, CSS, the logo), JSON 404 for unknown `/api/` paths, and `index.html` for everything else, so refreshing on `/me` or `/listings/123` works. `filepath.Clean` keeps requests from reading files outside the build folder.
+- A multi-stage Dockerfile: one stage builds React, one builds Go, and the final image only keeps the server binary and the built files (72 MB). `.dockerignore` keeps my local `.env` out of the image; secrets are set in Render's settings instead.
+- The chat uses `wss://` when the page is on https (browsers block plain `ws://` there), and the server only accepts WebSocket connections from my own domains (`ALLOWED_ORIGIN`). WebSockets ignore CORS, so this check is the WebSocket version of it.
+- `GET /api/ping` answers without touching the database, for a keep-alive pinger. The free server sleeps after 15 minutes, and the database should still be allowed to sleep.
+- Ran the migrations on Neon with the direct connection, not the pooled one, because my Go server already has its own connection pool.
+- Live at https://seraphim.martinjakovoski.dev (a subdomain of my portfolio domain, one CNAME record at Porkbun).
+- Stuck on: the https certificate stayed "pending" for a long time. The first attempt failed because it ran before my DNS record existed. Deleting and re-adding the domain on Render fixed it in 30 seconds.
+- My mistakes: `npm run dev` instead of `npm run build` in the Dockerfile (the dev server never finishes, so the build would hang), an empty `STATIC_DIR`, splitting the origin list on `/` instead of `,`, and VS Code auto-importing a random `defaults` package again.
+- AI got wrong: the first origin check allowed only one origin, so the chat would have stopped working on the old Render URL once I added my domain. We changed it to accept a comma-separated list.
+
+## 14 Dec: checkpoint
+
+- Submitted the checkpoint with the repo and the deployed URL.
