@@ -59,6 +59,12 @@ type RefreshToken struct {
 	CreatedAt time.Time
 }
 
+type SavedListing struct {
+	UserID    uuid.UUID
+	ListingID uuid.UUID
+	CreatedAt time.Time
+}
+
 type User struct {
 	ID              uuid.UUID
 	Email           string

@@ -36,6 +36,10 @@ type listingStore interface {
 	ListListingsBySeller(ctx context.Context, sellerID uuid.UUID) ([]db.ListListingsBySellerRow, error)
 	UpdateListingStatus(ctx context.Context, arg db.UpdateListingStatusParams) error
 	DeleteListing(ctx context.Context, id uuid.UUID) error
+	SaveListing(ctx context.Context, arg db.SaveListingParams) error
+	UnsaveListing(ctx context.Context, arg db.UnsaveListingParams) error
+	IsListingSaved(ctx context.Context, arg db.IsListingSavedParams) (bool, error)
+	ListSavedListings(ctx context.Context, userID uuid.UUID) ([]db.ListSavedListingsRow, error)
 }
 
 type photoUploader interface {
@@ -267,4 +271,44 @@ func (s *Service) Delete(ctx context.Context, listingID, sellerID uuid.UUID) err
 	}
 
 	return nil
+}
+
+func (s *Service) Save(ctx context.Context, userID, listingID uuid.UUID) error {
+	_, err := s.store.GetListing(ctx, listingID)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return ErrNotFound
+		}
+		return fmt.Errorf("get listing: %w", err)
+	}
+
+	err = s.store.SaveListing(ctx, db.SaveListingParams{UserID: userID, ListingID: listingID})
+	if err != nil {
+		return fmt.Errorf("save listing: %w", err)
+	}
+	return nil
+}
+
+func (s *Service) Unsave(ctx context.Context, userID, listingID uuid.UUID) error {
+	err := s.store.UnsaveListing(ctx, db.UnsaveListingParams{UserID: userID, ListingID: listingID})
+	if err != nil {
+		return fmt.Errorf("unsave listing: %w", err)
+	}
+	return nil
+}
+
+func (s *Service) IsSaved(ctx context.Context, userID, listingID uuid.UUID) (bool, error) {
+	saved, err := s.store.IsListingSaved(ctx, db.IsListingSavedParams{UserID: userID, ListingID: listingID})
+	if err != nil {
+		return false, fmt.Errorf("is listing saved: %w", err)
+	}
+	return saved, nil
+}
+
+func (s *Service) ListSaved(ctx context.Context, userID uuid.UUID) ([]db.ListSavedListingsRow, error) {
+	listings, err := s.store.ListSavedListings(ctx, userID)
+	if err != nil {
+		return nil, fmt.Errorf("list saved listings: %w", err)
+	}
+	return listings, nil
 }

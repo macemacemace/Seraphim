@@ -118,6 +118,10 @@ func main() {
 	api.POST("/conversations/:id/read", auth.RequireAuth([]byte(jwtSecret)), messagesHandler.MarkRead)
 	api.GET("/ws", realtimeHandler.Connect)
 	api.GET("/listings", listingsHandler.ListNearby)
+	api.POST("/listings/:id/save", auth.RequireAuth([]byte(jwtSecret)), listingsHandler.Save)
+	api.DELETE("/listings/:id/save", auth.RequireAuth([]byte(jwtSecret)), listingsHandler.Unsave)
+	api.GET("/listings/:id/saved", auth.RequireAuth([]byte(jwtSecret)), listingsHandler.IsSaved)
+	api.GET("/me/saved", auth.RequireAuth([]byte(jwtSecret)), listingsHandler.Saved)
 	api.GET("/health", func(c *gin.Context) {
 		ctx, cancel := context.WithTimeout(c.Request.Context(), 2*time.Second)
 		defer cancel()

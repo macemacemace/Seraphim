@@ -454,3 +454,99 @@ func (h *Handler) Delete(c *gin.Context) {
 
 	c.Status(http.StatusNoContent)
 }
+
+type savedListingResponse struct {
+	ID        uuid.UUID `json:"id"`
+	SellerID  uuid.UUID `json:"sellerId"`
+	Type      string    `json:"type"`
+	Title     string    `json:"title"`
+	Price     int32     `json:"price"`
+	Status    string    `json:"status"`
+	CreatedAt time.Time `json:"createdAt"`
+	CoverURL  string    `json:"coverUrl"`
+}
+
+func (h *Handler) Save(c *gin.Context) {
+	userID := c.MustGet("userID").(uuid.UUID)
+	listingID, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid listing id"})
+		return
+	}
+
+	err = h.service.Save(c.Request.Context(), userID, listingID)
+	if err != nil {
+		if errors.Is(err, ErrNotFound) {
+			c.JSON(http.StatusNotFound, gin.H{"error": "listing not found"})
+			return
+		}
+		log.Println("save listing:", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal error"})
+		return
+	}
+
+	c.Status(http.StatusNoContent)
+}
+
+func (h *Handler) Unsave(c *gin.Context) {
+	userID := c.MustGet("userID").(uuid.UUID)
+	listingID, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid listing id"})
+		return
+	}
+
+	err = h.service.Unsave(c.Request.Context(), userID, listingID)
+	if err != nil {
+		log.Println("unsave listing:", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal error"})
+		return
+	}
+
+	c.Status(http.StatusNoContent)
+}
+
+func (h *Handler) IsSaved(c *gin.Context) {
+	userID := c.MustGet("userID").(uuid.UUID)
+	listingID, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid listing id"})
+		return
+	}
+
+	saved, err := h.service.IsSaved(c.Request.Context(), userID, listingID)
+	if err != nil {
+		log.Println("is listing saved:", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal error"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"saved": saved})
+}
+
+func (h *Handler) Saved(c *gin.Context) {
+	userID := c.MustGet("userID").(uuid.UUID)
+
+	listings, err := h.service.ListSaved(c.Request.Context(), userID)
+	if err != nil {
+		log.Println("list saved listings:", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal error"})
+		return
+	}
+
+	response := make([]savedListingResponse, 0, len(listings))
+	for _, l := range listings {
+		response = append(response, savedListingResponse{
+			ID:        l.ID,
+			SellerID:  l.SellerID,
+			Type:      l.Type,
+			Title:     l.Title,
+			Price:     l.Price,
+			Status:    l.Status,
+			CreatedAt: l.CreatedAt,
+			CoverURL:  l.CoverUrl,
+		})
+	}
+
+	c.JSON(http.StatusOK, response)
+}
