@@ -6,6 +6,7 @@ import { useCurrentUser } from "../useCurrentUser";
 import LoadingDots from "../components/LoadingDots";
 import ServiceIcon from "../icons/ServiceIcon";
 import ItemIcon from "../icons/ItemIcon";
+import SavedIcon from "../icons/SavedIcon";
 import ErrorMessage from "../components/ErrorMessage";
 import { authFetch } from "../authFetch";
 
@@ -18,6 +19,7 @@ export default function ListingPage() {
   const navigate = useNavigate();
   const [error, setError] = useState("");
   const [actionError, setActionError] = useState("");
+  const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     authFetch(`/api/listings/${id}`)
@@ -41,6 +43,26 @@ export default function ListingPage() {
           "Couldn't load this listing. Check your connection and try again.",
         );
       });
+  }, [id]);
+
+  useEffect(() => {
+    if (!localStorage.getItem("token")) {
+      return;
+    }
+
+    authFetch(`/api/listings/${id}/saved`)
+      .then((res) => {
+        if (!res.ok) {
+          return null;
+        }
+        return res.json();
+      })
+      .then((data) => {
+        if (data) {
+          setSaved(data.saved);
+        }
+      })
+      .catch(() => {});
   }, [id]);
 
   if (notFound) {
@@ -180,9 +202,37 @@ export default function ListingPage() {
       });
   }
 
+  function toggleSave() {
+    if (!localStorage.getItem("token")) {
+      navigate("/login");
+      return;
+    }
+
+    let method = "POST";
+    if (saved) {
+      method = "DELETE";
+    }
+
+    authFetch(`/api/listings/${id}/save`, { method: method })
+      .then((res) => {
+        if (res.ok) {
+          setSaved(!saved);
+        } else {
+          setActionError("Couldn't save the listing. Try again.");
+        }
+      })
+      .catch(() => {
+        setActionError("Couldn't save the listing. Try again.");
+      });
+  }
+
   let statusButtonText = "Mark as sold";
   if (listing.status === "SOLD") {
     statusButtonText = "Mark as active";
+  }
+  let saveLabel = "Save";
+  if (saved) {
+    saveLabel = "Saved";
   }
 
   return (
@@ -247,13 +297,25 @@ export default function ListingPage() {
 
       {(!user || user.id !== listing.sellerId) && listing.status !== "SOLD" && (
         <>
-          <button
-            type="button"
-            className="message-button"
-            onClick={messageSeller}
-          >
-            Message seller
-          </button>
+          <div className="buyer-actions">
+            <button
+              type="button"
+              className="message-button"
+              onClick={messageSeller}
+            >
+              Message seller
+            </button>
+            <button
+              type="button"
+              className="save-button"
+              aria-label="Save listing"
+              aria-pressed={saved}
+              title={saveLabel}
+              onClick={toggleSave}
+            >
+              <SavedIcon filled={saved} />
+            </button>
+          </div>
           {actionError !== "" && <ErrorMessage message={actionError} />}
         </>
       )}

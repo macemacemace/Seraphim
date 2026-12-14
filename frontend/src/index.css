@@ -99,7 +99,7 @@ width: 100%;
 }
 .feed-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 16px;
 }
 
@@ -990,4 +990,36 @@ img.listing-photo {
 .consent {
   font-size: 0.8rem;
   color: var(--muted);
+}
+
+.buyer-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.buyer-actions .message-button {
+  flex: 1;
+  margin-top: 0;
+}
+
+@media (min-width: 768px) {
+  .buyer-actions .message-button {
+    flex: none;
+  }
+}
+
+.save-button {
+  display: flex;
+  padding: 6px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.save-button:hover {
+  background: var(--card);
 }

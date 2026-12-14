@@ -9,6 +9,7 @@ import {
 
 import { useCurrentUser } from "../useCurrentUser";
 import MessageIcon from "../icons/MessageIcon";
+import SavedIcon from "../icons/SavedIcon";
 
 type NavBarProps = {
   unreadCount: number;
@@ -58,6 +59,9 @@ export default function NavBar({ unreadCount }: NavBarProps) {
         </form>
 
         <div className="nav-links">
+          <NavLink to="/saved" className="nav-link" aria-label="Saved listings">
+            <SavedIcon />
+          </NavLink>
           <NavLink
             to="/messages"
             className="nav-link"
