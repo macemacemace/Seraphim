@@ -119,19 +119,23 @@ export default function SellPage() {
   }
 
   return (
-    <div className="auth-page">
+    <main className="auth-page">
       <form onSubmit={handleSubmit} className="auth-form">
         <h1>Sell something</h1>
-        <input
-          placeholder="What are you selling?"
-          type="text"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-        />
-        <div className="type-toggle">
+        <label>
+          Title
+          <input
+            placeholder="What are you selling?"
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+        </label>
+        <div className="type-toggle" role="group" aria-label="Listing type">
           <button
             type="button"
             className={itemClass}
+            aria-pressed={type === "ITEM"}
             onClick={() => setType("ITEM")}
           >
             Item
@@ -139,23 +143,29 @@ export default function SellPage() {
           <button
             type="button"
             className={serviceClass}
+            aria-pressed={type === "SERVICE"}
             onClick={() => setType("SERVICE")}
           >
             Service
           </button>
         </div>
-        <input
-          placeholder="Price in MKD"
-          type="number"
-          value={price}
-          onChange={(e) => setPrice(e.target.value)}
-        />
-        <textarea
-          placeholder="Description"
-          name="description"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-        ></textarea>
+        <label>
+          Price (MKD)
+          <input
+            type="number"
+            min="0"
+            value={price}
+            onChange={(e) => setPrice(e.target.value)}
+          />
+        </label>
+        <label>
+          Description
+          <textarea
+            name="description"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          ></textarea>
+        </label>
         <label className="photo-picker">
           <span>Add photos ({photos.length})</span>
           <input
@@ -178,20 +188,20 @@ export default function SellPage() {
             {photos.map((photo, index) => (
               <li key={index}>
                 {photo.name}
-                <button type="button" onClick={() => removePhoto(index)}>
+                <button
+                  type="button"
+                  aria-label={`Remove ${photo.name}`}
+                  onClick={() => removePhoto(index)}
+                >
                   Remove
                 </button>
               </li>
             ))}
           </ul>
         )}
-        {error && (
-          <p>
-            <ErrorMessage message={error} />
-          </p>
-        )}
-        <button disabled={submitting}>{buttonText}</button>
+        {error && <ErrorMessage message={error} />}
+        <button type="submit" disabled={submitting}>{buttonText}</button>
       </form>
-    </div>
+    </main>
   );
 }

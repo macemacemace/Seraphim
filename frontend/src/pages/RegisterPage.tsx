@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router";
+import ErrorMessage from "../components/ErrorMessage";
 
 export default function RegisterPage() {
   const [name, setName] = useState("");
@@ -29,29 +30,38 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="auth-page">
+    <main className="auth-page">
       <form onSubmit={handleSubmit} className="auth-form">
         <h1>Create account</h1>
-        <input
-          type="text"
-          placeholder="Name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
+        <label>
+          Name
+          <input
+            type="text"
+            autoComplete="name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </label>
+        <label>
+          Email
+          <input
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </label>
 
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        <div>{error && <p>{error}</p>}</div>
+        <label>
+          Password
+          <input
+            type="password"
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </label>
+        {error && <ErrorMessage message={error} />}
         <button type="submit">Sign up</button>
         <p className="consent">
           By creating an account you agree to the <Link to="/terms">Terms</Link>{" "}
@@ -61,6 +71,6 @@ export default function RegisterPage() {
           Already have an account? <Link to="/login">Log in</Link>
         </p>
       </form>
-    </div>
+    </main>
   );
 }

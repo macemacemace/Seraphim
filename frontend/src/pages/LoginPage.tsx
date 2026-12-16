@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { Link } from "react-router";
+import ErrorMessage from "../components/ErrorMessage";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -31,28 +32,34 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="auth-page">
+    <main className="auth-page">
       <form onSubmit={handleSubmit} className="auth-form">
         <h1>Log in</h1>
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
+        <label>
+          Email
+          <input
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </label>
 
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        <div>{error && <p>{error}</p>}</div>
+        <label>
+          Password
+          <input
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </label>
+        {error && <ErrorMessage message={error} />}
         <button type="submit">Log in</button>
         <p>
           No account? <Link to="/register">Create one</Link>
         </p>
       </form>
-    </div>
+    </main>
   );
 }

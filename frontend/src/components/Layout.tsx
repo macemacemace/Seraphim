@@ -119,8 +119,11 @@ export default function Layout() {
 
   return (
     <div className="app-shell">
+      <a href="#content" className="skip-link">
+        Skip to content
+      </a>
       <NavBar unreadCount={unreadCount} />
-      <div className="app-content">
+      <div className="app-content" id="content" tabIndex={-1}>
         <Outlet
           context={{ conversations, subscribe, sendTyping, conversationsError }}
         />

@@ -158,16 +158,16 @@ export default function ChatPage() {
 
   if (loading) {
     return (
-      <main>
+      <div>
         <LoadingDots />
-      </main>
+      </div>
     );
   }
   if (error !== "") {
     return (
-      <main>
+      <div>
         <ErrorMessage message={error} />
-      </main>
+      </div>
     );
   }
 
@@ -198,13 +198,13 @@ export default function ChatPage() {
   }
 
   return (
-    <main className="chat-page">
+    <div className="chat-page">
       {details && (
         <header className="chat-header">
           <Link to="/messages" className="back-link chat-back">
             ← Chats
           </Link>
-          <h1>{otherName}</h1>
+          <h2>{otherName}</h2>
           <Link
             to={`/listings/${details.listingId}`}
             className="chat-listing-link"
@@ -213,7 +213,7 @@ export default function ChatPage() {
           </Link>
         </header>
       )}
-      <div className="chat-messages">
+      <div className="chat-messages" role="log" aria-label="Messages">
         {messages.map((message) => {
           let bubbleClass = "bubble theirs";
           if (user && message.senderId === user.id) {
@@ -243,7 +243,9 @@ export default function ChatPage() {
           );
         })}
       </div>
-      {otherTyping && <p className="typing-label">{otherName} is typing...</p>}
+      <p className="typing-label" aria-live="polite">
+        {otherTyping && `${otherName} is typing...`}
+      </p>
       {sendError !== "" && <ErrorMessage message={sendError} />}
       <form className="chat-form" onSubmit={handleSend}>
         <input
@@ -255,6 +257,6 @@ export default function ChatPage() {
         />
         <button type="submit">Send</button>
       </form>
-    </main>
+    </div>
   );
 }
