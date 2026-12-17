@@ -8,6 +8,24 @@
   --field-border:#4E9DAD;
   --on-accent:#FFFFFF;
   --header:#0E5A6B;
+    --error:#C0392B;
+  --on-error:#FFFFFF;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0F172A;
+    --card: #1E293B;
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+    --border: #334155;
+    --field-border: #64748B;
+    --accent: #FBBF24;
+    --on-accent: #0F172A;
+    --header: #1E293B;
+    --error: #F87171;
+    --on-error: #0F172A;
+  }
 }
 
 
@@ -564,8 +582,8 @@ img.listing-photo {
   font-size: 16px;
   font-family: inherit;
   background: transparent;
-  color: #C0392B;
-  border: 1px solid #C0392B;
+  color: var(--error);
+  border: 1px solid var(--error);
   border-radius: 8px;
   cursor: pointer;
 
@@ -917,8 +935,8 @@ img.listing-photo {
   height: 15px;
   padding: 0 4px;
   border-radius: 999px;
-  background: #C0392B;
-  color: #FFFFFF;
+  background: var(--error);
+  color: var(--on-error);
   font-size: 11px;
   font-weight: 700;
   display: flex;
@@ -931,10 +949,10 @@ img.listing-photo {
   margin: 24px auto;
   max-width: 480px;
   padding: 12px 16px;
-  border: 1px solid #C0392B;
+  border: 1px solid var(--error);
   border-radius: 8px;
   background: var(--card);
-  color: #C0392B;
+  color: var(--error);
   text-align: center;
   display: flex;
   align-items: center;
