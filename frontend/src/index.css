@@ -1004,6 +1004,11 @@ img.listing-photo {
   line-height: 1.6;
 }
 
+.info-page a {
+  color: var(--accent);
+  font-weight: 500;
+}
+
 .info-page h2 {
   margin-top: 32px;
 }

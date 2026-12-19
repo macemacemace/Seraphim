@@ -213,3 +213,43 @@ Entries up to 15 Nov 2026 were written on 15 Nov from those session notes, when 
 ## 14 Dec: checkpoint
 
 - Submitted the checkpoint with the repo and the deployed URL.
+
+## 14 Dec: footer, info pages, saved listings, README
+
+- A footer on every page with links to new About, Terms and Privacy pages. The app shell is a flex column, so the footer stays at the bottom even on short pages.
+- **Saved listings** (I renamed "favourites" to "saved"): a bookmark button next to "Message seller", a Saved page, and a bookmark icon in the nav. The table has a composite primary key (user, listing), so the same listing can't be saved twice, and it cascades when a user or listing is deleted. Saving twice is not an error (`ON CONFLICT DO NOTHING`), and sold listings stay in the list.
+- The save button is icon-only, so it has an `aria-label` and `aria-pressed`. When saved, the bookmark fills in.
+- The feed grid changed from `auto-fit` to `auto-fill`, so a single card no longer stretches across the whole page.
+- Wrote the README with a banner, features, the stack, architecture and an AI disclosure.
+- Stuck on: I ran the new migration and it finished in 289 ms, far too slow for my local database. My terminal still had the Neon connection string from deploy day, so it went to production first. No harm done, since production needed it anyway, but now I read the connection string from `.env` every time.
+- My mistakes: I nested new routes inside the `/messages` route three times, used POST instead of DELETE for "unsave", put `toggleSave` inside another function, and mixed up 404 and 401 again.
+- AI helped: Claude wrote the About, Terms and Privacy texts, the bookmark icon with its filled version, the first draft of the README, and the banner image, all on my request.
+
+## 16 - 17 Dec: tests, accessibility, dark mode colours
+
+- **Frontend tests with Vitest**, jsdom and Testing Library, 9 tests in 3 files:
+  - `timeAgo` with fake timers, so "5 minutes ago" doesn't depend on when the test runs.
+  - The bookmark icon, filled and outline.
+  - `authFetch`, the most important one: a 401 refreshes once and retries, three requests that fail at the same time share ONE refresh, and without a refresh token it gives the 401 back instead of looping.
+- **Accessibility pass:**
+  - The accent teal had 3.3:1 contrast on white, below the 4.5:1 that text needs. Darkened it to `#147888` (5.2:1), with a separate colour for input borders.
+  - Visible labels on the login, register and sell forms, plus `autoComplete` so password managers work.
+  - A skip link to the main content, and a focus ring for keyboard users on everything.
+  - The chat is a `role="log"`, so screen readers announce new messages, and "is typing" is announced too.
+  - The loading dots say "Loading" to screen readers, and animations stop for people who turned off motion in their system settings.
+- **Dark mode colours:** every colour was already a CSS variable, so dark mode is one block of different values (navy background, gold accent). The last hard-coded reds became an `--error` variable with a lighter red for the dark background.
+- My mistakes: I installed the test packages in the repo root instead of `frontend/`, missed a comma in `package.json`, wrote a test with JSX in a `.ts` file, and made a variable reference itself (`--error: var(--error)`).
+- AI helped: on my request Claude did most of the accessibility pass (labels, landmarks, aria attributes, the skip link) and fixed my Vitest config.
+
+## 19 Dec: theme toggle
+
+- **The logo is now a React component** instead of an image. The wings use `currentColor`, so they're dark on the light theme and white on the dark one. The pupil keeps a fixed dark colour, so it still reads as an eye.
+- **A sun/moon button in the nav switches the theme.** It sets `data-theme` on `<html>`, the CSS swaps all variables, and the choice is saved in localStorage.
+- **No white flash:** a small script in `index.html` picks the theme before the page is drawn (saved choice first, then the system setting). If React did this, dark mode users would see the light page for a moment on every load.
+- **The switch fades instead of jumping:** for 0.4 seconds after a click, a class on `<html>` adds a colour transition to every element, and then it's removed again, so hover effects stay fast.
+- The new icon rises from below on every click. A new React `key` creates a fresh element, and a fresh element plays its CSS animation again.
+- Hover tooltips on every nav item ("Home", "Saved listings", "Messages", "Post a listing", "Your account"), and a "Go back home" button when the Saved page can't load.
+- **Decision: kept the native `<select>` for sorting.** I wanted the menu to grow out of the button, but the browser draws a select's list itself and CSS can't animate it. A custom dropdown would need about 90 lines of JavaScript plus keyboard support, for a 0.2 second animation. The native one already works with the keyboard, screen readers and phones.
+- Stuck on: the Saved page showed an error on my desktop PC. The table only existed on the laptop and on Neon, because I'd never run that migration on this computer's database.
+- My mistakes: I pasted whole `<path>` elements where only the path text belonged, wrote `:root [data-theme]` with a space (that means "inside of", so nothing matched), and saved the theme under the key `"light"` instead of `"theme"`.
+- AI helped: Claude drew the sun and moon icons, designed the rise animation and the fade, checked every page in dark mode, and on my request added the tooltips and the home button.

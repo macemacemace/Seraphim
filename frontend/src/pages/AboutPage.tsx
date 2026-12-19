@@ -56,6 +56,19 @@ export default function AboutPage() {
         Questions, a problem with a listing, or a request about your data:{" "}
         <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
       </p>
+
+      <h2>Made by</h2>
+      <p>
+        Seraphim was built by Martin Jakovoski. See more of my work at{" "}
+        <a
+          href="https://martinjakovoski.dev"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          martinjakovoski.dev
+        </a>
+        .
+      </p>
     </main>
   );
 }
