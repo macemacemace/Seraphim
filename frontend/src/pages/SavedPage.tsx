@@ -44,6 +44,11 @@ export default function SavedPage() {
     return (
       <main>
         <ErrorMessage message={error} />
+        <div className="error-actions">
+          <Link to="/" className="home-button">
+            Go back home
+          </Link>
+        </div>
       </main>
     );
   }

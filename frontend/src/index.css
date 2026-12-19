@@ -12,8 +12,8 @@
   --on-error:#FFFFFF;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
+:root[data-theme="dark"] {
+  
     --bg: #0F172A;
     --card: #1E293B;
     --text: #F8FAFC;
@@ -25,7 +25,7 @@
     --header: #1E293B;
     --error: #F87171;
     --on-error: #0F172A;
-  }
+  
 }
 
 
@@ -62,6 +62,8 @@ width: 100%;
   font-size: 16px;
   border: 1px solid var(--field-border);
   border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
 }
 
 .auth-form select {
@@ -1096,4 +1098,70 @@ textarea:focus-visible {
   .dots span {
     animation: none;
   }
+}
+
+/*theme animation */
+.theme-toggle {
+  display: flex;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.theme-icon {
+  display: flex;
+}
+
+.theme-icon.rise {
+  animation: rise 0.4s ease-out;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-icon.rise {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-fade,
+  html.theme-fade * {
+    transition: background-color 0.4s ease, color 0.4s ease,
+      border-color 0.4s ease !important;
+  }
+}
+:root[data-theme="dark"] .auth-form select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2394A3B8' stroke-width='2'/%3E%3C/svg%3E");
+}
+
+.error-actions {
+  text-align: center;
+}
+
+.home-button {
+  display: inline-block;
+  padding: 10px 24px;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.home-button:hover {
+  background: var(--accent);
+  color: var(--on-accent);
 }

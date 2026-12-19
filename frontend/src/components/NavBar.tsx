@@ -6,10 +6,11 @@ import {
   useNavigate,
   useSearchParams,
 } from "react-router";
-
+import Logo from "../icons/Logo";
 import { useCurrentUser } from "../useCurrentUser";
 import MessageIcon from "../icons/MessageIcon";
 import SavedIcon from "../icons/SavedIcon";
+import ThemeToggle from "./ThemeToggle";
 
 type NavBarProps = {
   unreadCount: number;
@@ -44,8 +45,13 @@ export default function NavBar({ unreadCount }: NavBarProps) {
   return (
     <header className="nav-bar">
       <nav className="nav-inner" aria-label="Main">
-        <Link to="/" className="nav-logo" aria-label="Seraphim home">
-          <img src="/favicon.svg" alt="" height="52" />
+        <Link
+          to="/"
+          className="nav-logo"
+          aria-label="Seraphim home"
+          title="Home"
+        >
+          <Logo />
         </Link>
 
         <form className="nav-search" onSubmit={handleSearch}>
@@ -59,13 +65,20 @@ export default function NavBar({ unreadCount }: NavBarProps) {
         </form>
 
         <div className="nav-links">
-          <NavLink to="/saved" className="nav-link" aria-label="Saved listings">
+          <ThemeToggle />
+          <NavLink
+            to="/saved"
+            className="nav-link"
+            aria-label="Saved listings"
+            title="Saved listings"
+          >
             <SavedIcon />
           </NavLink>
           <NavLink
             to="/messages"
             className="nav-link"
             aria-label={`Messages, ${unreadCount} unread`}
+            title="Messages"
           >
             <MessageIcon />
             {unreadCount > 0 && (
@@ -73,7 +86,7 @@ export default function NavBar({ unreadCount }: NavBarProps) {
             )}
           </NavLink>
 
-          <Link to="/sell" className="sell-button">
+          <Link to="/sell" className="sell-button" title="Post a listing">
             Sell
           </Link>
 
@@ -84,7 +97,12 @@ export default function NavBar({ unreadCount }: NavBarProps) {
           )}
 
           {user && (
-            <Link to="/me" className="avatar" aria-label="My profile">
+            <Link
+              to="/me"
+              className="avatar"
+              aria-label="Your account"
+              title="Your account"
+            >
               {user.name[0].toUpperCase()}
             </Link>
           )}
