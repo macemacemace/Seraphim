@@ -253,3 +253,9 @@ Entries up to 15 Nov 2026 were written on 15 Nov from those session notes, when 
 - Stuck on: the Saved page showed an error on my desktop PC. The table only existed on the laptop and on Neon, because I'd never run that migration on this computer's database.
 - My mistakes: I pasted whole `<path>` elements where only the path text belonged, wrote `:root [data-theme]` with a space (that means "inside of", so nothing matched), and saved the theme under the key `"light"` instead of `"theme"`.
 - AI helped: Claude drew the sun and moon icons, designed the rise animation and the fade, checked every page in dark mode, and on my request added the tooltips and the home button.
+
+## 21 Dec: more frontend tests
+
+- **7 more tests in 5 files, 16 in total:** the listing card (price, "Free", Sold badge), the unread dot in the inbox, the theme toggle, login (saves both tokens, or shows the server's error), and the Saved page when the server fails.
+- Each new test was checked by breaking the code it covers on purpose: every time, exactly that test failed.
+- AI helped: Claude wrote these 7 tests and did the check on my request. The professor said AI is fine for this kind of repetitive work.

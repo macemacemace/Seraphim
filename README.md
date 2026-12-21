@@ -34,10 +34,18 @@ A marketplace for students of every faculty and university. Sell the books, note
 - **Location:** listings are stored as PostGIS points, rounded to about 1 km, and the feed uses `ST_DWithin` for the 50 km radius.
 - **Live updates:** a hub keeps every user's open WebSocket connections (one user can be on a laptop and a phone). Sending a message saves it and pushes it to both people in the chat.
 
+## Tests
+
+```bash
+cd frontend
+npm install
+npm test
+```
+
 ## Development log
 
 How the project was built, the decisions along the way and the mistakes, in [DEVLOG.md](DEVLOG.md).
 
 ## Use of AI
 
-I wrote the application code myself, with Claude (Claude Code) as a tutor: it explained concepts, reviewed and tested my code, and pointed out mistakes. Some parts were written by Claude on my request, such as the text of the Legal, About, Terms and Privacy pages, turning logos/icons drawings into SVGs. The DEVLOG lists where AI helped and where it got things wrong.
+I wrote most of the application code myself, with Claude (Claude Code) as a tutor: it explained concepts, reviewed and tested my code, and pointed out mistakes. Some parts were written by Claude on my request: the text of the About, Terms and Privacy pages, the SVG versions of the logo and icons, most of the accessibility pass, and 7 of the 16 frontend tests. The DEVLOG lists where AI helped and where it got things wrong.
