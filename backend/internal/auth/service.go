@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log"
 	"time"
 
 	"github.com/google/uuid"
@@ -24,6 +25,7 @@ var (
 	ErrEmailTaken          = errors.New("email already registered")
 	ErrInvalidCredentials  = errors.New("invalid email or password")
 	ErrInvalidRefreshToken = errors.New("invalid or expired refresh token")
+	ErrWrongPassword       = errors.New("wrong password")
 )
 
 type userStore interface {
@@ -33,10 +35,16 @@ type userStore interface {
 	CreateRefreshToken(ctx context.Context, arg db.CreateRefreshTokenParams) error
 	DeleteRefreshToken(ctx context.Context, tokenHash string) error
 	GetRefreshToken(ctx context.Context, tokenHash string) (db.RefreshToken, error)
+	ListSellerPhotoIDs(ctx context.Context, sellerID uuid.UUID) ([]string, error)
+	DeleteUser(ctx context.Context, id uuid.UUID) error
 }
 
-func NewService(store userStore, secret []byte) *Service {
-	return &Service{store: store, secret: secret}
+type photoDeleter interface {
+	Delete(ctx context.Context, publicID string) error
+}
+
+func NewService(store userStore, photos photoDeleter, secret []byte) *Service {
+	return &Service{store: store, photos: photos, secret: secret}
 }
 
 func (s *Service) Register(ctx context.Context, email, password, name string) (db.User, error) {
@@ -114,6 +122,7 @@ func (s *Service) GetUser(ctx context.Context, id uuid.UUID) (db.User, error) {
 type Service struct {
 	store  userStore
 	secret []byte
+	photos photoDeleter
 }
 
 type Tokens struct {
@@ -173,5 +182,36 @@ func (s *Service) Logout(ctx context.Context, refreshToken string) error {
 	if err != nil {
 		return fmt.Errorf("delete refresh token: %w", err)
 	}
+	return nil
+}
+
+func (s *Service) DeleteAccount(ctx context.Context, userID uuid.UUID, password string) error {
+	user, err := s.store.GetUserByID(ctx, userID)
+	if err != nil {
+		return fmt.Errorf("get user: %w", err)
+	}
+
+	err = bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(password))
+	if err != nil {
+		return ErrWrongPassword
+	}
+
+	photoIDs, err := s.store.ListSellerPhotoIDs(ctx, userID)
+	if err != nil {
+		return fmt.Errorf("list photos: %w", err)
+	}
+
+	err = s.store.DeleteUser(ctx, userID)
+	if err != nil {
+		return fmt.Errorf("delete user: %w", err)
+	}
+
+	for _, id := range photoIDs {
+		if err := s.photos.Delete(ctx, id); err != nil {
+			log.Println("delete photo from cloudinary:", err)
+
+		}
+	}
+
 	return nil
 }

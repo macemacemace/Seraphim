@@ -48,4 +48,4 @@ How the project was built, the decisions along the way and the mistakes, in [DEV
 
 ## Use of AI
 
-I wrote most of the application code myself, with Claude (Claude Code) as a tutor: it explained concepts, reviewed and tested my code, and pointed out mistakes. Some parts were written by Claude on my request: the text of the About, Terms and Privacy pages, the SVG versions of the logo and icons, most of the accessibility pass, and 7 of the 16 frontend tests. The DEVLOG lists where AI helped and where it got things wrong.
+I wrote most of the application code myself, with Claude (Claude Code) as a tutor: it explained concepts, reviewed and tested my code, and pointed out mistakes. Some parts were written by Claude on my request: the text of the About, Terms and Privacy pages, converting SVG versions of the logo and icons, most of the accessibility pass, and 7 of the 16 frontend tests. The DEVLOG lists where AI helped and where it got things wrong.

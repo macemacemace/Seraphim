@@ -74,7 +74,7 @@ func main() {
 
 	queries := db.New(pool)
 
-	authService := auth.NewService(queries, []byte(jwtSecret))
+	authService := auth.NewService(queries, photos, []byte(jwtSecret))
 
 	authHandler := auth.NewHandler(authService)
 
@@ -132,6 +132,8 @@ func main() {
 		}
 		c.JSON(http.StatusOK, gin.H{"status": "ok", "database": "up"})
 	})
+
+	api.DELETE("/me", auth.RequireAuth([]byte(jwtSecret)), authHandler.DeleteAccount)
 
 	staticDir := os.Getenv("STATIC_DIR")
 	if staticDir != "" {

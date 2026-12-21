@@ -53,9 +53,11 @@ export default function PrivacyPage() {
 
       <h2>Your rights</h2>
       <p>
-        You can ask to see, correct or delete your data at any time. Deleting
-        your account removes your listings, photos and messages. To make a
-        request, use the contact on the <Link to="/about">About</Link> page.
+        You can delete your account at any time at the bottom of your{" "}
+        <Link to="/me">profile page</Link>. This removes your listings, photos
+        and messages, including your chats for the other person. To see or
+        correct your data, use the contact on the{" "}
+        <Link to="/about">About</Link> page.
       </p>
     </main>
   );

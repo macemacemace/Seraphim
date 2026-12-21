@@ -76,3 +76,30 @@ func (q *Queries) ListListingPhotos(ctx context.Context, listingID uuid.UUID) ([
 	}
 	return items, nil
 }
+
+const listSellerPhotoIDs = `-- name: ListSellerPhotoIDs :many
+SELECT p.public_id
+FROM listing_photos p
+    JOIN listings l ON l.id = p.listing_id
+WHERE l.seller_id = $1
+`
+
+func (q *Queries) ListSellerPhotoIDs(ctx context.Context, sellerID uuid.UUID) ([]string, error) {
+	rows, err := q.db.Query(ctx, listSellerPhotoIDs, sellerID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []string
+	for rows.Next() {
+		var public_id string
+		if err := rows.Scan(&public_id); err != nil {
+			return nil, err
+		}
+		items = append(items, public_id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}

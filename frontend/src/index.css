@@ -1170,3 +1170,75 @@ textarea:focus-visible {
   background: var(--accent);
   color: var(--on-accent);
 }
+.delete-account {
+  max-width: 400px;
+  margin: 48px auto 0;
+  text-align: center;
+}
+
+.delete-account label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.delete-account input {
+  padding: 10px 12px;
+  font-size: 16px;
+  border: 1px solid var(--field-border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+}
+
+.delete-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+/* hold to delete: the bar fills, then the dialog opens */
+.hold-button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.hold-button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--error);
+  opacity: 0.25;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.2s;
+}
+
+/* keep 1.2s equal to the timer in ProfilePage */
+.hold-button.holding::before {
+  transform: scaleX(1);
+  transition: transform 1.2s linear;
+}
+
+.delete-dialog {
+  width: min(400px, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 24px;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.delete-dialog::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}

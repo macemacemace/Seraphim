@@ -156,3 +156,34 @@ func (h *Handler) Logout(c *gin.Context) {
 
 	c.Status(http.StatusNoContent)
 }
+
+type deleteAccountRequest struct {
+	Password string `json:"password" binding:"required"`
+}
+
+func (h *Handler) DeleteAccount(c *gin.Context) {
+	userID := c.MustGet("userID").(uuid.UUID)
+
+	var req deleteAccountRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "password is required"})
+		return
+	}
+
+	err := h.service.DeleteAccount(c.Request.Context(), userID, req.Password)
+	if err != nil {
+		if errors.Is(err, ErrWrongPassword) {
+			c.JSON(http.StatusForbidden, gin.H{"error": err.Error()})
+			return
+		}
+		if errors.Is(err, pgx.ErrNoRows) {
+			c.JSON(http.StatusNotFound, gin.H{"error": "user not found"})
+			return
+		}
+		log.Printf("delete account: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "something went wrong"})
+		return
+	}
+
+	c.Status(http.StatusNoContent)
+}
