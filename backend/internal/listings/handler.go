@@ -550,3 +550,40 @@ func (h *Handler) Saved(c *gin.Context) {
 
 	c.JSON(http.StatusOK, response)
 }
+
+type reportRequest struct {
+	Reason  string `json:"reason"`
+	Details string `json:"details"`
+}
+
+func (h *Handler) Report(c *gin.Context) {
+	userID := c.MustGet("userID").(uuid.UUID)
+	listingID, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid listing id"})
+		return
+	}
+
+	var req reportRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request"})
+		return
+	}
+
+	err = h.service.Report(c.Request.Context(), listingID, userID, req.Reason, req.Details)
+	if err != nil {
+		if errors.Is(err, ErrInvalidReason) || errors.Is(err, ErrOwnListing) {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
+		if errors.Is(err, ErrNotFound) {
+			c.JSON(http.StatusNotFound, gin.H{"error": "listing not found"})
+			return
+		}
+		log.Println("report listing:", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal error"})
+		return
+	}
+
+	c.Status(http.StatusNoContent)
+}

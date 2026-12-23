@@ -59,6 +59,15 @@ type RefreshToken struct {
 	CreatedAt time.Time
 }
 
+type Report struct {
+	ID         uuid.UUID
+	ListingID  uuid.UUID
+	ReporterID uuid.UUID
+	Reason     string
+	Details    string
+	CreatedAt  time.Time
+}
+
 type SavedListing struct {
 	UserID    uuid.UUID
 	ListingID uuid.UUID

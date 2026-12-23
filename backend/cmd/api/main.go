@@ -132,6 +132,7 @@ func main() {
 		}
 		c.JSON(http.StatusOK, gin.H{"status": "ok", "database": "up"})
 	})
+	api.POST("/listings/:id/report", auth.RequireAuth([]byte(jwtSecret)), listingsHandler.Report)
 
 	api.DELETE("/me", auth.RequireAuth([]byte(jwtSecret)), authHandler.DeleteAccount)
 

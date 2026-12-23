@@ -24,6 +24,8 @@ var (
 	ErrTooManyPhotos   = errors.New("a listing can have at most 5 photos")
 	ErrInvalidSort     = errors.New("sort must be oldest, price_asc or price_desc")
 	ErrInvalidStatus   = errors.New("status must be ACTIVE or SOLD")
+	ErrOwnListing      = errors.New("you cannot report your own listing")
+	ErrInvalidReason   = errors.New("invalid reason")
 )
 
 type listingStore interface {
@@ -40,6 +42,7 @@ type listingStore interface {
 	UnsaveListing(ctx context.Context, arg db.UnsaveListingParams) error
 	IsListingSaved(ctx context.Context, arg db.IsListingSavedParams) (bool, error)
 	ListSavedListings(ctx context.Context, userID uuid.UUID) ([]db.ListSavedListingsRow, error)
+	CreateReport(ctx context.Context, arg db.CreateReportParams) error
 }
 
 type photoUploader interface {
@@ -311,4 +314,44 @@ func (s *Service) ListSaved(ctx context.Context, userID uuid.UUID) ([]db.ListSav
 		return nil, fmt.Errorf("list saved listings: %w", err)
 	}
 	return listings, nil
+}
+
+var reportReasons = map[string]bool{
+	"SCAM":       true,
+	"OFFENSIVE":  true,
+	"PROHIBITED": true,
+	"AI":         true,
+	"OTHER":      true,
+}
+
+func (s *Service) Report(ctx context.Context, listingID, reporterID uuid.UUID, reason, details string) error {
+	if !reportReasons[reason] {
+		return ErrInvalidReason
+	}
+
+	details = strings.TrimSpace(details)
+	runes := []rune(details)
+	if len(runes) > 500 {
+		details = string(runes[:500])
+	}
+
+	listing, err := s.Get(ctx, listingID)
+	if err != nil {
+		return err
+	}
+
+	if listing.SellerID == reporterID {
+		return ErrOwnListing
+	}
+
+	err = s.store.CreateReport(ctx, db.CreateReportParams{
+		ListingID:  listingID,
+		ReporterID: reporterID,
+		Reason:     reason,
+		Details:    details,
+	})
+	if err != nil {
+		return fmt.Errorf("create report: %w", err)
+	}
+	return nil
 }
