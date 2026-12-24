@@ -1353,7 +1353,7 @@ textarea:focus-visible {
 .report-card {
   margin-bottom: 16px;
   padding: 16px;
-  background: var(--bg);
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: 12px;
   overflow-wrap: anywhere;
@@ -1365,7 +1365,7 @@ textarea:focus-visible {
 }
 
 .report-card h2 a {
-  color: var(--text);
+  color: var(--accent);
 }
 
 .report-card p {
