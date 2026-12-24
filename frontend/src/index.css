@@ -1348,3 +1348,33 @@ textarea:focus-visible {
     opacity: 0;
   }
 }
+
+/* admin page (aura)*/
+.report-card {
+  margin-bottom: 16px;
+  padding: 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+.report-card h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.report-card h2 a {
+  color: var(--text);
+}
+
+.report-card p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.report-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
