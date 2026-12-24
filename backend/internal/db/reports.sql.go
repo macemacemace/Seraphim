@@ -32,3 +32,48 @@ func (q *Queries) CreateReport(ctx context.Context, arg CreateReportParams) erro
 	)
 	return err
 }
+
+const listReportedListings = `-- name: ListReportedListings :many
+SELECT l.id,
+    l.title,
+    u.name AS seller_name,
+    COUNT(*) AS report_count
+FROM reports r
+    JOIN listings l ON l.id = r.listing_id
+    JOIN users u ON u.id = l.seller_id
+GROUP BY l.id,
+    u.name
+ORDER BY report_count DESC
+`
+
+type ListReportedListingsRow struct {
+	ID          uuid.UUID
+	Title       string
+	SellerName  string
+	ReportCount int64
+}
+
+func (q *Queries) ListReportedListings(ctx context.Context) ([]ListReportedListingsRow, error) {
+	rows, err := q.db.Query(ctx, listReportedListings)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListReportedListingsRow
+	for rows.Next() {
+		var i ListReportedListingsRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Title,
+			&i.SellerName,
+			&i.ReportCount,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}

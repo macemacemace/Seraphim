@@ -43,6 +43,7 @@ type listingStore interface {
 	IsListingSaved(ctx context.Context, arg db.IsListingSavedParams) (bool, error)
 	ListSavedListings(ctx context.Context, userID uuid.UUID) ([]db.ListSavedListingsRow, error)
 	CreateReport(ctx context.Context, arg db.CreateReportParams) error
+	ListReportedListings(ctx context.Context) ([]db.ListReportedListingsRow, error)
 }
 
 type photoUploader interface {
@@ -354,4 +355,12 @@ func (s *Service) Report(ctx context.Context, listingID, reporterID uuid.UUID, r
 		return fmt.Errorf("create report: %w", err)
 	}
 	return nil
+}
+
+func (s *Service) ListReported(ctx context.Context) ([]db.ListReportedListingsRow, error) {
+	listings, err := s.store.ListReportedListings(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list reported listings: %w", err)
+	}
+	return listings, nil
 }

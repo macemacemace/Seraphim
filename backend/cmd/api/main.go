@@ -136,6 +136,8 @@ func main() {
 
 	api.DELETE("/me", auth.RequireAuth([]byte(jwtSecret)), authHandler.DeleteAccount)
 
+	admin := api.Group("/admin", auth.RequireAuth([]byte(jwtSecret)), auth.RequireAdmin(queries))
+	admin.GET("/reports", listingsHandler.Reported)
 	staticDir := os.Getenv("STATIC_DIR")
 	if staticDir != "" {
 		files := http.FileServer(http.Dir(staticDir))

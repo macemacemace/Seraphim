@@ -587,3 +587,33 @@ func (h *Handler) Report(c *gin.Context) {
 
 	c.Status(http.StatusNoContent)
 }
+
+type reportedListingsResponse struct {
+	ID          uuid.UUID `json:"id"`
+	Title       string    `json:"title"`
+	SellerName  string    `json:"sellerName"`
+	ReportCount int64     `json:"reportCount"`
+}
+
+func (h *Handler) Reported(c *gin.Context) {
+	listings, err := h.service.ListReported(c.Request.Context())
+
+	if err != nil {
+		log.Println("list reported listings:", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal error"})
+		return
+	}
+
+	response := make([]reportedListingsResponse, 0, len(listings))
+	for _, l := range listings {
+		response = append(response, reportedListingsResponse{
+
+			ID:          l.ID,
+			Title:       l.Title,
+			SellerName:  l.SellerName,
+			ReportCount: l.ReportCount,
+		})
+	}
+
+	c.JSON(http.StatusOK, response)
+}
