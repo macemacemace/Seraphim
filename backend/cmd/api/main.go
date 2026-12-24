@@ -122,6 +122,7 @@ func main() {
 	api.DELETE("/listings/:id/save", auth.RequireAuth([]byte(jwtSecret)), listingsHandler.Unsave)
 	api.GET("/listings/:id/saved", auth.RequireAuth([]byte(jwtSecret)), listingsHandler.IsSaved)
 	api.GET("/me/saved", auth.RequireAuth([]byte(jwtSecret)), listingsHandler.Saved)
+
 	api.GET("/health", func(c *gin.Context) {
 		ctx, cancel := context.WithTimeout(c.Request.Context(), 2*time.Second)
 		defer cancel()
@@ -138,6 +139,8 @@ func main() {
 
 	admin := api.Group("/admin", auth.RequireAuth([]byte(jwtSecret)), auth.RequireAdmin(queries))
 	admin.GET("/reports", listingsHandler.Reported)
+	admin.DELETE("/listings/:id/reports", listingsHandler.DismissReports)
+	admin.DELETE("/listings/:id", listingsHandler.AdminDelete)
 	staticDir := os.Getenv("STATIC_DIR")
 	if staticDir != "" {
 		files := http.FileServer(http.Dir(staticDir))

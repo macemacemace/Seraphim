@@ -33,6 +33,16 @@ func (q *Queries) CreateReport(ctx context.Context, arg CreateReportParams) erro
 	return err
 }
 
+const deleteReports = `-- name: DeleteReports :exec
+DELETE FROM reports
+WHERE listing_id = $1
+`
+
+func (q *Queries) DeleteReports(ctx context.Context, listingID uuid.UUID) error {
+	_, err := q.db.Exec(ctx, deleteReports, listingID)
+	return err
+}
+
 const listReportedListings = `-- name: ListReportedListings :many
 SELECT l.id,
     l.title,

@@ -44,6 +44,7 @@ type listingStore interface {
 	ListSavedListings(ctx context.Context, userID uuid.UUID) ([]db.ListSavedListingsRow, error)
 	CreateReport(ctx context.Context, arg db.CreateReportParams) error
 	ListReportedListings(ctx context.Context) ([]db.ListReportedListingsRow, error)
+	DeleteReports(ctx context.Context, listingID uuid.UUID) error
 }
 
 type photoUploader interface {
@@ -363,4 +364,19 @@ func (s *Service) ListReported(ctx context.Context) ([]db.ListReportedListingsRo
 		return nil, fmt.Errorf("list reported listings: %w", err)
 	}
 	return listings, nil
+}
+
+func (s *Service) DismissReports(ctx context.Context, listingID uuid.UUID) error {
+	if err := s.store.DeleteReports(ctx, listingID); err != nil {
+		return fmt.Errorf("dismiss reports: %w", err)
+	}
+	return nil
+}
+
+func (s *Service) AdminDelete(ctx context.Context, listingID uuid.UUID) error {
+	listing, err := s.Get(ctx, listingID)
+	if err != nil {
+		return err
+	}
+	return s.Delete(ctx, listingID, listing.SellerID)
 }

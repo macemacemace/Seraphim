@@ -12,3 +12,6 @@ FROM reports r
 GROUP BY l.id,
     u.name
 ORDER BY report_count DESC;
+-- name: DeleteReports :exec
+DELETE FROM reports
+WHERE listing_id = @listing_id;
