@@ -593,6 +593,8 @@ type reportedListingsResponse struct {
 	Title       string    `json:"title"`
 	SellerName  string    `json:"sellerName"`
 	ReportCount int64     `json:"reportCount"`
+	Reasons     []string  `json:"reasons"`
+	Details     []string  `json:"details"`
 }
 
 func (h *Handler) Reported(c *gin.Context) {
@@ -612,6 +614,8 @@ func (h *Handler) Reported(c *gin.Context) {
 			Title:       l.Title,
 			SellerName:  l.SellerName,
 			ReportCount: l.ReportCount,
+			Reasons:     l.Reasons,
+			Details:     l.Details,
 		})
 	}
 

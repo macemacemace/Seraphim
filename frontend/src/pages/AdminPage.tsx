@@ -10,6 +10,8 @@ type ReportedListing = {
   title: string;
   sellerName: string;
   reportCount: number;
+  reasons: string[];
+  details: string[];
 };
 
 export default function AdminPage() {
@@ -107,6 +109,14 @@ export default function AdminPage() {
           <p>
             By {listing.sellerName}, reports: {listing.reportCount}
           </p>
+          <p>{listing.reasons.join(", ")}</p>
+          {listing.details.length > 0 && (
+            <ul>
+              {listing.details.map((detail, index) => (
+                <li key={index}>{detail}</li>
+              ))}
+            </ul>
+          )}
           <div className="report-card-actions">
             <button
               type="button"
