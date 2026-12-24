@@ -259,3 +259,15 @@ Entries up to 15 Nov 2026 were written on 15 Nov from those session notes, when 
 - **7 more tests in 5 files, 16 in total:** the listing card (price, "Free", Sold badge), the unread dot in the inbox, the theme toggle, login (saves both tokens, or shows the server's error), and the Saved page when the server fails.
 - Each new test was checked by breaking the code it covers on purpose: every time, exactly that test failed.
 - AI helped: Claude wrote these 7 tests and did the check on my request. The professor said AI is fine for this kind of repetitive work.
+
+## 21 - 24 Dec: delete account, reports, admin page
+
+- **Delete account:** hold the button until it fills up, then confirm with your password. It also deletes your listings, messages and photos.
+- **Report a listing:** a small window with 5 reasons and an optional text. The database only keeps one report per person for each listing.
+- **Admin page:** shows the reported listings, most reported first, with the reasons. I can remove a listing or dismiss the reports.
+- If you are not an admin, `/admin` shows a small easter egg.
+- The professor asked for realistic demo data, so I replaced the joke listings on the live site.
+- What I learned: hiding a page in React does not protect it, because anyone can still call the API. The backend checks the role on every request. 401 means "I don't know who you are" and 403 means "I know, but you're not allowed".
+- Stuck on: the backend of the admin page was the hardest part, mostly the SQL query that groups many reports into one row.
+- My mistakes: "Dismiss" first called the function that deletes the whole listing, and I had the two routes swapped. We caught it before I used it.
+- AI helped: Claude wrote the easter egg, the hold button and password window, and the new privacy text. It also fixed the dismiss and remove code, removed unused CSS and posted the demo listings.
