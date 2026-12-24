@@ -1,8 +1,12 @@
-export default function AlertIcon() {
+type AlertIconProps = {
+  size?: number;
+};
+
+export default function AlertIcon({ size = 20 }: AlertIconProps) {
   return (
     <svg
-      width="20"
-      height="20"
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"

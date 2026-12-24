@@ -1242,3 +1242,60 @@ textarea:focus-visible {
 .delete-dialog::backdrop {
   background: rgb(0 0 0 / 0.5);
 }
+
+
+
+
+.report-form fieldset {
+  margin: 0 0 16px;
+  padding: 0;
+  border: none;
+}
+
+.report-form legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.report-form label {
+  display: block;
+  padding: 6px 0;
+}
+
+.report-form textarea {
+  display: block;
+  width: 100%;
+  min-height: 90px;
+  margin-top: 6px;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  font-size: 16px;
+  font-family: inherit;
+  resize: vertical;
+  border: 1px solid var(--field-border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.report-done {
+  text-align: center;
+}
+
+
+.report-button {
+  display: flex;
+  margin-left: auto;
+  transform: translateY(-6px);
+  padding: 6px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--error);
+  cursor: pointer;
+}
+
+.report-button:hover {
+  background: var(--card);
+}

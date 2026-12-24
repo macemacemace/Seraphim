@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router";
 import type { Listing, Photo } from "../types";
 import { Link } from "react-router";
@@ -9,6 +8,16 @@ import ItemIcon from "../icons/ItemIcon";
 import SavedIcon from "../icons/SavedIcon";
 import ErrorMessage from "../components/ErrorMessage";
 import { authFetch } from "../authFetch";
+import { useEffect, useRef, useState } from "react";
+import AlertIcon from "../icons/AlertIcon";
+
+const reportOptions = [
+  { value: "SCAM", label: "Scam or fraud" },
+  { value: "OFFENSIVE", label: "Offensive content" },
+  { value: "PROHIBITED", label: "Prohibited item" },
+  { value: "AI", label: "AI-generated or fake photos" },
+  { value: "OTHER", label: "Something else" },
+];
 
 export default function ListingPage() {
   const { id } = useParams();
@@ -20,6 +29,12 @@ export default function ListingPage() {
   const [error, setError] = useState("");
   const [actionError, setActionError] = useState("");
   const [saved, setSaved] = useState(false);
+  const reportDialog = useRef<HTMLDialogElement>(null);
+  const [reportError, setReportError] = useState("");
+  const [reported, setReported] = useState(false);
+
+  const [reason, setReason] = useState("");
+  const [details, setDetails] = useState("");
 
   useEffect(() => {
     authFetch(`/api/listings/${id}`)
@@ -225,6 +240,36 @@ export default function ListingPage() {
         setActionError("Couldn't save the listing. Try again.");
       });
   }
+  function openReport() {
+    if (!localStorage.getItem("token")) {
+      navigate("/login");
+      return;
+    }
+
+    reportDialog.current?.showModal();
+  }
+  function handleReport(e: React.SubmitEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setReportError("");
+
+    authFetch(`/api/listings/${id}/report`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ reason: reason, details: details }),
+    })
+      .then((res) => {
+        if (res.ok) {
+          setReported(true);
+        } else if (res.status === 404) {
+          setReportError("This listing no longer exists.");
+        } else {
+          setReportError("Couldn't send the report. Try again.");
+        }
+      })
+      .catch(() => {
+        setReportError("Couldn't send the report. Try again.");
+      });
+  }
 
   let statusButtonText = "Mark as sold";
   if (listing.status === "SOLD") {
@@ -315,6 +360,16 @@ export default function ListingPage() {
             >
               <SavedIcon filled={saved} />
             </button>
+
+            <button
+              type="button"
+              className="report-button"
+              aria-label="Report listing"
+              title="Report listing"
+              onClick={openReport}
+            >
+              <AlertIcon size={28} />
+            </button>
           </div>
           {actionError !== "" && <ErrorMessage message={actionError} />}
         </>
@@ -332,6 +387,68 @@ export default function ListingPage() {
       <p className="listing-date">
         Listed on {listedDate} by {listing.sellerName}
       </p>
+
+      <dialog
+        ref={reportDialog}
+        className="delete-dialog"
+        aria-label="Report this listing"
+      >
+        {reported && (
+          <div className="report-done">
+            <h2>Thanks for the report</h2>
+            <p>We will take a look at this listing.</p>
+            <button
+              type="button"
+              className="logout-button"
+              onClick={() => reportDialog.current?.close()}
+            >
+              Close
+            </button>
+          </div>
+        )}
+        {!reported && (
+          <form className="report-form" onSubmit={handleReport}>
+            <h2>Report this listing</h2>
+            <fieldset>
+              <legend>What is wrong with it?</legend>
+              {reportOptions.map((option) => (
+                <label key={option.value}>
+                  <input
+                    type="radio"
+                    name="reason"
+                    required
+                    value={option.value}
+                    checked={reason === option.value}
+                    onChange={(e) => setReason(e.target.value)}
+                  />
+                  {option.label}
+                </label>
+              ))}
+            </fieldset>
+            <label>
+              Details (optional)
+              <textarea
+                maxLength={500}
+                value={details}
+                onChange={(e) => setDetails(e.target.value)}
+              />
+            </label>
+            {reportError !== "" && <ErrorMessage message={reportError} />}
+            <div className="delete-actions">
+              <button
+                type="button"
+                className="logout-button"
+                onClick={() => reportDialog.current?.close()}
+              >
+                Cancel
+              </button>
+              <button type="submit" className="delete-button">
+                Send report
+              </button>
+            </div>
+          </form>
+        )}
+      </dialog>
 
       {user && user.id === listing.sellerId && (
         <>
