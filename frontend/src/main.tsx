@@ -15,7 +15,7 @@ import AboutPage from "./pages/AboutPage.tsx";
 import TermsPage from "./pages/TermsPage.tsx";
 import PrivacyPage from "./pages/PrivacyPage.tsx";
 import SavedPage from "./pages/SavedPage.tsx";
-import AccessDenied from "./components/AccessDenied.tsx";
+import AdminPage from "./pages/AdminPage.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -34,8 +34,8 @@ createRoot(document.getElementById("root")!).render(
             <Route path=":id" element={<ChatPage />} />
           </Route>
 
-          <Route path="/admin" element={<AccessDenied />} />
           <Route path="/about" element={<AboutPage />} />
+          <Route path="/admin" element={<AdminPage />} />
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
         </Route>
